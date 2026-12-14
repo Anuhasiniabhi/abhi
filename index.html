@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5B0F26">
+<title>Shop Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6EFDF;--surface:#FFFDF8;--ink:#2A1A1F;--muted:#6E6258;--line:#DDCFB0;--soft:#EFE4CC;--primary:#5B0F26;--primary-d:#430A1C;--ok:#13804B;--danger:#B3261E}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:60px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{background:var(--primary);color:#fff;padding:0 16px;height:58px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;font-weight:800}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 0}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-weight:700;font-size:14px;white-space:nowrap}
+.tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.box h2{font-size:17px;font-weight:800;margin-bottom:2px}
+.hint{color:var(--muted);font-size:13px;margin:2px 0 4px}
+label.f{display:block;font-size:13px;font-weight:700;margin-top:12px}
+input,select{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin-top:6px;background:#fff}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin-top:6px;background:#fff;font-family:inherit;resize:vertical}
+input[type=file]{padding:10px 12px;height:auto}
+input:focus,select:focus{outline:2px solid var(--primary);outline-offset:1px;border-color:transparent}
+input:disabled{background:var(--soft);color:var(--muted)}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-weight:700;font-size:15px}
+.btn:hover{background:var(--primary-d)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:13px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink);background:#fff}
+.btn.red{background:#fff;color:var(--danger);border:1px solid #E8B9B5}
+.btn.red:hover{background:#FDEEEC}
+.btn.green{background:var(--ok)}
+.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px;margin-top:16px}
+.row .btn{flex:1}
+.msg{font-size:13px;margin-top:10px;min-height:18px;color:var(--danger);font-weight:600}
+.msg.ok{color:var(--ok)}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.th{width:60px;height:60px;border-radius:10px;background:var(--soft);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--primary);font-size:22px}
+.th.round{border-radius:50%}
+.th.wide{width:120px;height:60px}
+.th img{width:100%;height:100%;object-fit:cover}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t small{color:var(--muted);font-size:13px}
+.acts{display:flex;flex-direction:column;gap:6px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--soft)}
+.pill.paid,.pill.delivered,.pill.in{background:#CDEBD9;color:#0B5C34}
+.pill.new{background:#D6E6FB;color:#13448C}
+.pill.cancelled,.pill.out,.pill.payment-cancelled{background:#F7D3D0;color:#8A1C14}
+.pill.payment-pending{background:#FBE9BE;color:#7A5200}
+.empty{color:var(--muted);padding:14px 0;text-align:center}
+.preview{display:none;margin-top:10px;border-radius:10px;border:1px solid var(--line);max-width:100%}
+.preview.sq{width:110px;height:110px;border-radius:50%;object-fit:cover}
+.preview.pr{width:120px;height:120px;object-fit:cover}
+.preview.bn{width:100%;aspect-ratio:2/1;object-fit:cover}
+a{color:var(--primary)}
+.ord .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ord .items{margin:8px 0;font-size:14px}
+.ord .who{font-size:14px}
+.ord .addr{font-size:13px;color:var(--muted);margin:4px 0}
+.cust summary{cursor:pointer;list-style:none;padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.cust:first-of-type summary{border-top:0}.cust summary::-webkit-details-marker{display:none}.cust .nm{font-weight:800}.cust .meta{color:var(--muted);font-size:13px}.cust .body{padding:0 0 12px;font-size:14px}.cust .od{padding:8px 0;border-top:1px dashed var(--line)}.cust .od .r{display:flex;justify-content:space-between;gap:8px}.tagb{display:inline-block;background:#EFE4CC;color:var(--primary);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+.login{max-width:420px;margin:70px auto 0}
+.login .brand{font-size:22px;font-weight:800;color:var(--primary);margin-bottom:4px}
+
+.preview.sq{border-radius:14px;object-fit:contain;background:#fffdf8}.preview.pr{object-fit:contain;background:#fffdf8}.preview.bn{aspect-ratio:16/9;object-fit:contain;background:#2a0b14}
+.ebtn{display:none;margin-top:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--primary);background:#fff;color:var(--primary);font-weight:700}
+.cm{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+.cm.on{display:flex}
+.pkbox{width:min(96vw,660px)}
+.pkh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#pkScan{font-size:18px;border:2px solid var(--primary);margin-top:6px}
+.pkmsg{min-height:24px;font-weight:700;margin:6px 0}.pkmsg.ok{color:var(--ok)}.pkmsg.bad{color:var(--danger)}
+.pkcnt{font:bold 18px Georgia;margin:6px 0}
+.pkcard{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;cursor:pointer;background:#fff}
+.pkcard img,.pkcard .ph{width:96px;height:96px;object-fit:contain;background:var(--soft);border-radius:8px;flex:none;display:grid;place-items:center;font:bold 30px Georgia}
+.pkcard .nm{font-weight:700;font-size:16px}.pkcard .cd{color:var(--muted);font-size:13px}
+.pkcard .st{margin-left:auto;text-align:center;font-weight:800;font-size:18px;min-width:64px}
+.pkcard.done{border-color:var(--ok);background:#e9f7ee}.pkcard.done .st{color:var(--ok)}
+.pkcard.bad{border-color:var(--danger);background:#fde8e6}
+.pkdone{background:#e9f7ee;border:2px solid var(--ok);color:var(--ok);font-weight:800;border-radius:12px;padding:12px;margin:8px 0;text-align:center}
+.scanbox{border:2px dashed var(--primary)}
+.cambox{margin:8px 0}.cambox video{width:100%;max-height:260px;object-fit:cover;border-radius:10px;background:#000;display:block}.cambox .btn{margin-top:6px}
+.cbox{background:var(--surface);border-radius:16px;padding:16px;width:min(94vw,520px);max-height:96vh;overflow:auto}
+.cbox h3{margin:0 0 4px;font:bold 20px Georgia;color:var(--primary)}.cbox p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.cframe{position:relative;margin:0 auto;width:100%;overflow:hidden;border-radius:10px;border:2px solid var(--primary);background:#fffdf8;touch-action:none;cursor:grab;user-select:none}
+.cframe img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.cbox input[type=range]{width:100%;margin:14px 0 4px}
+.crow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.crow .btn{flex:1;min-width:120px}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="wrap login">
+  <div class="box">
+    <div class="brand">Shop Admin</div>
+    <p class="hint">Log in to manage your products, categories, offers and orders.</p>
+    <label class="f" for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" inputmode="email">
+    <label class="f" for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn" onclick="login()">Log in</button></div>
+    <div class="msg" id="lmsg"></div>
+  </div>
+</div>
+
+<div id="appView" hidden>
+  <header><h1>Shop Admin</h1><button class="btn sm ghost" onclick="logout()">Log out</button></header>
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button class="tab on" id="tabP" onclick="show('p')">Products</button>
+      <button class="tab" id="tabC" onclick="show('c')">Categories</button>
+      <button class="tab" id="tabF" onclick="show('f')">Offers</button>
+      <button class="tab" id="tabB" onclick="show('b')">Offer banners</button>
+      <button class="tab" id="tabU" onclick="show('u')">Customers</button>
+      <button class="tab" id="tabR" onclick="show('r')">Reviews</button>
+      <button class="tab" id="tabO" onclick="show('o')">Orders <span id="newCount"></span></button>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div id="pView">
+      <div class="box">
+        <h2 id="pTitle">Add product</h2>
+        <label class="f" for="pname">Product name</label><input id="pname">
+        <label class="f" for="pcat">Category</label>
+        <input id="pcat" list="catList" placeholder="Pick one or type a new one" autocomplete="off">
+        <datalist id="catList"></datalist>
+        <div class="hint">Pick from your categories so the spelling matches.</div>
+        <label class="f" for="pbar">Barcode (optional)</label>
+        <div class="row"><input id="pbar" maxlength="40" autocomplete="off" placeholder="Click here, then scan the product's barcode" onkeydown="if(event.key==='Enter')event.preventDefault()"><button type="button" class="btn ghost" onclick="makeCode()">Make a code</button></div>
+        <button type="button" class="btn ghost" style="margin-top:6px" onclick="camProd()">Scan with phone camera</button>
+        <div class="cambox" id="camP" hidden></div>
+        <div class="hint">If the product already has a shop barcode, scan it here. If not, press Make a code and print a sticker.</div>
+        <label class="f" for="pprice">Selling price (₹)</label><input id="pprice" type="number" inputmode="numeric">
+        <label class="f" for="pmrp">MRP (₹) – optional, shows the discount</label><input id="pmrp" type="number" inputmode="numeric">
+        <label class="f" for="pdesc">Description (optional)</label><textarea id="pdesc" rows="4" maxlength="600" placeholder="Material, size, colour, how to wear or care for it"></textarea>
+        <label class="f" for="pphoto">Photo</label><input id="pphoto" type="file" accept="image/*">
+        <img id="pPrev" class="preview pr" alt=""><button type="button" class="ebtn" id="pEdit" onclick="reCrop('P')">Edit photo (move / zoom / crop)</button>
+        <div class="row"><button class="btn green" onclick="saveProduct()">Save product</button><button class="btn ghost" onclick="resetP()">Clear</button></div>
+        <div class="msg" id="pmsg"></div>
+      </div>
+      <div class="box"><h2>Barcode labels</h2>
+        <div class="hint">Stickers for products that have no shop barcode. Print on a normal A4 sheet and stick one on each product.</div>
+        <label class="f" for="lcopies">Copies of each label</label><input id="lcopies" type="number" inputmode="numeric" value="1" min="1" max="20" style="max-width:120px">
+        <div class="row" style="margin-top:8px"><button class="btn green" onclick="printLabels('new')">Make codes for products with no barcode and print</button><button class="btn ghost" onclick="printLabels('mine')">Print all my own codes again</button></div>
+        <div class="msg" id="lmsg"></div></div>
+      <div class="box"><h2>Your products</h2><div id="plist"></div></div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div id="cView" hidden>
+      <div class="box">
+        <h2 id="cTitle">Add category</h2>
+        <p class="hint">Shown as round pictures at the top of your shop.</p>
+        <label class="f" for="cname">Category name</label><input id="cname" placeholder="e.g. Jewelry">
+        <label class="f" for="cparent">Sub-category of (leave empty for a main category)</label><select id="cparent"><option value="">- Main category -</option></select>
+        <label class="f" for="corder">Position (1 shows first)</label><input id="corder" type="number" inputmode="numeric" placeholder="1">
+        <label class="f" for="cphoto">Category picture</label><input id="cphoto" type="file" accept="image/*">
+        <img id="cPrev" class="preview sq" alt=""><button type="button" class="ebtn" id="cEdit" onclick="reCrop('C')">Edit photo (move / zoom / crop)</button>
+        <div class="row"><button class="btn green" onclick="saveCat()">Save category</button><button class="btn ghost" onclick="resetC()">Clear</button></div>
+        <div class="msg" id="cmsg"></div>
+      </div>
+      <div class="box"><h2>Add my shop categories</h2><p class="hint">One tap adds the full list: Anti Tarnish Gold, Anti Tarnish Silver, Imitation (Covering) with its 8 sub-categories, Toys, Studs, Jhumka, Bangles, Birthday Items, Gift Items, Return Gifts, plus Ear Cuffs inside Studs, Kadas / Chains / Studs / Arm Cuffs / Hip Chains inside Anti Tarnish Gold, and Chains inside Anti Tarnish Silver. Adding never deletes or duplicates. "Delete all other categories" removes any category that is not on this list (your products are not deleted).</p><button class="btn green" onclick="seedCats()">Add all my categories</button> <button class="btn red" onclick="cleanCats()">Delete all other categories</button><div class="msg" id="smsg"></div></div>
+      <div class="box"><h2>Your categories</h2><div id="clist"></div></div>
+    </div>
+
+    <!-- BANNERS -->
+    <div id="bView" hidden>
+      <div class="box">
+        <h2 id="bTitle">Add offer banner</h2>
+        <p class="hint">Offer pictures slide across the top of your shop. Use a wide picture (twice as wide as tall) and keep the words in the middle.</p>
+        <label class="f" for="bphoto">Offer picture</label><input id="bphoto" type="file" accept="image/*">
+        <img id="bPrev" class="preview bn" alt=""><button type="button" class="ebtn" id="bEdit" onclick="reCrop('B')">Edit photo (move / zoom / crop)</button>
+        <label class="f" for="bcat">When tapped, show this category (optional)</label>
+        <select id="bcat"><option value="">Do nothing</option></select>
+        <label class="f" for="border">Position (1 shows first)</label><input id="border" type="number" inputmode="numeric" placeholder="1">
+        <div class="row"><button class="btn green" onclick="saveBanner()">Save banner</button><button class="btn ghost" onclick="resetB()">Clear</button></div>
+        <div class="msg" id="bmsg"></div>
+      </div>
+      <div class="box"><h2>Your banners</h2><div id="blist"></div></div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="uView" hidden>
+      <div class="box">
+        <h2>Customers</h2>
+        <p class="hint" id="ucount">Everyone who has ordered, grouped by phone number.</p>
+        <input id="usearch" type="search" placeholder="Search name or phone" oninput="drawCustomers()">
+        <div id="ulist"></div>
+      </div>
+      <div class="box"><h2>Login accounts</h2><p class="hint">People who logged in with Google on your shop.</p><div id="alist"></div></div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="rView" hidden><div class="box"><h2>Customer reviews</h2><div class="hint">Remove any review that is rude or not true.</div><div id="rlist"></div></div></div>
+    <div id="oView" hidden>
+      <div class="box scanbox"><h2>Scan to pack</h2>
+        <div class="hint">Click the box below, then scan the order code (BFO-...) with your barcode scanner. The packing list opens.</div>
+        <input id="oscan" autocomplete="off" placeholder="Scan order code here" onkeydown="if(event.key==='Enter'){event.preventDefault();scanOrderBox()}">
+        <button type="button" class="btn ghost" style="margin-top:6px" onclick="camOrder()">Scan with phone camera</button>
+        <div class="cambox" id="camO" hidden></div>
+        <div class="msg" id="omsg"></div></div>
+      <div id="olist"></div></div>
+    <div id="fView" hidden>
+      <div class="box"><h2>Offers</h2><p class="hint">Only the products you add here appear when a customer taps <b>Offers</b> in the shop. Type an offer price to cut the price: the old price is kept as the crossed-out MRP, so customers see the discount.</p>
+        <input id="fsearch" placeholder="Search your products..." oninput="drawOffers(true)">
+        <div class="msg" id="fmsg"></div></div>
+      <div class="box"><h2>Products in Offers</h2><div id="fon"></div></div>
+      <div class="box"><h2>Add products to Offers</h2><div id="foff"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="cm" id="pk" role="dialog" aria-modal="true" aria-label="Pack order"><div class="cbox pkbox">
+  <div class="pkh"><div><h3 id="pkTitle">Pack order</h3><p id="pkSub"></p></div><button class="btn sm ghost" onclick="pkClose()">Close</button></div>
+  <input id="pkScan" autocomplete="off" placeholder="Scan each product here" onkeydown="if(event.key==='Enter'){event.preventDefault();pkEnter()}">
+  <button type="button" class="btn sm ghost" style="margin-top:6px" onclick="camPack()">Scan with phone camera</button>
+  <div class="cambox" id="camK" hidden></div>
+  <div class="pkmsg" id="pkMsg"></div><div class="pkcnt" id="pkCnt"></div><div id="pkList"></div>
+  <div class="row" style="margin-top:8px"><button class="btn sm ghost" onclick="pkSlip()">Print packing slip</button><button class="btn sm ghost" onclick="pkReset()">Start over</button><button class="btn sm ghost" onclick="pkForce()">Mark packed without scanning</button></div>
+</div></div>
+
+<div class="cm" id="cm" role="dialog" aria-modal="true" aria-label="Adjust photo"><div class="cbox">
+<h3>Adjust your photo</h3><p>Drag the picture to move it. Use the slider to zoom. Whatever is outside the frame is cut off.</p>
+<div class="cframe" id="cframe"><img id="cimg" alt=""></div>
+<input type="range" id="czoom" min="0" max="100" value="0" aria-label="Zoom">
+<div class="crow"><button type="button" class="btn ghost" id="cfit">Show whole picture</button><button type="button" class="btn ghost" id="corig">Keep original shape</button></div>
+<div class="crow"><button type="button" class="btn ghost" id="ccancel">Cancel</button><button type="button" class="btn green" id="csave">Save photo</button></div>
+</div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== PASTE THE SAME FIREBASE CONFIG AS index.html ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAKcuQ7nfFIXl_N0-7JJLXUwfaLh4XzIDA",
+  authDomain: "bhagavanimit.firebaseapp.com",
+  projectId: "bhagavanimit",
+  storageBucket: "bhagavanimit.firebasestorage.app",
+  messagingSenderId: "267390798729",
+  appId: "1:267390798729:web:768d483367cc853ff42f58"
+};
+/* ======================================================= */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {experimentalAutoDetectLongPolling: true});
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let products = [], categories = [], banners = [], ordersAll = [], accounts = [], reviews = [];
+let editP_ = null, editC_ = null, editB_ = null;
+let imgP = "", imgC = "", imgB = "";
+let unsubs = [];
+const note = (id, text, ok) => { $(id).textContent = text; $(id).className = "msg" + (ok ? " ok" : ""); };
+const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0);
+
+/* ---------- login ---------- */
+window.login = async () => {
+  $("lmsg").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch (e) { $("lmsg").textContent = "Wrong email or password."; }
+};
+window.logout = () => signOut(auth);
+$("pass").addEventListener("keydown", e => { if (e.key === "Enter") window.login(); });
+
+onAuthStateChanged(auth, user => {
+  $("loginView").hidden = !!user;
+  $("appView").hidden = !user;
+  unsubs.forEach(u => u()); unsubs = [];
+  if (!user) return;
+  const err = () => {};
+  unsubs.push(onSnapshot(collection(db, "products"), s => {
+    products = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    drawProducts(); drawOffers(); fillCats();
+  }, err));
+  unsubs.push(onSnapshot(collection(db, "categories"), s => {
+    categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder);
+    drawCats(); fillCats();
+  }, () => note("cmsg", "Cannot read categories. Update the Firestore rules (see the setup note), then refresh.")));
+  unsubs.push(onSnapshot(collection(db, "banners"), s => {
+    banners = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder);
+    drawBanners();
+  }, () => note("bmsg", "Cannot read banners. Update the Firestore rules (see the setup note), then refresh.")));
+  unsubs.push(onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), s => { ordersAll = s.docs.map(d => ({id: d.id, ...d.data()})); drawOrders(ordersAll); drawCustomers(); }, err));
+  unsubs.push(onSnapshot(collection(db, "reviews"), s => {
+    reviews = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.createdAt?.seconds || 0) - (x.createdAt?.seconds || 0));
+    drawReviews();
+  }, () => { $("rlist").innerHTML = `<div class="empty">Cannot read reviews. Update the Firestore rules, then refresh.</div>`; }));
+  unsubs.push(onSnapshot(collection(db, "users"), s => {
+    accounts = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.lastLogin?.seconds || 0) - (x.lastLogin?.seconds || 0));
+    drawAccounts();
+  }, () => { $("alist").innerHTML = `<div class="empty">Cannot read accounts. Update the Firestore rules (see the setup note), then refresh.</div>`; }));
+});
+
+window.show = t => {
+  [["p","pView","tabP"],["f","fView","tabF"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"]].forEach(([k, v, b]) => {
+    $(v).hidden = t !== k; $(b).classList.toggle("on", t === k);
+  });
+};
+
+/* ---------- photo helper: resize and crop so documents stay small ---------- */
+function photo(file, w, h, quality, done) {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    if (h) { // crop to exact w x h (cover)
+      c.width = w; c.height = h;
+      const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
+      c.getContext("2d").drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h);
+    } else { // fit inside w, keep shape
+      const r = Math.min(1, w / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    }
+    URL.revokeObjectURL(img.src);
+    done(c.toDataURL("image/jpeg", quality));
+  };
+  img.onerror = () => done("");
+  img.src = URL.createObjectURL(file);
+}
+const showPrev = (id, src) => { $(id).src = src; $(id).style.display = src ? "block" : "none"; const e = $(id.replace("Prev", "Edit")); if (e) e.style.display = src ? "inline-block" : "none"; };
+/* ---------- crop tool (drag + zoom inside a frame, like a WhatsApp profile photo) ---------- */
+const CROP = {P: {ar: 1, w: 1000, q: .9}, C: {ar: 4 / 3, w: 1000, q: .88}, B: {ar: 16 / 9, w: 1600, q: .86}};
+// keep each picture well under the 1 MB database limit without making it blurry
+function smallJpeg(cv, q) { let d = cv.toDataURL("image/jpeg", q); while (d.length > 620000 && q > .5) { q -= .06; d = cv.toDataURL("image/jpeg", q); } return d; }
+let cz = null;
+function cLayout() {
+  const f = $("cframe"), W = f.clientWidth, H = Math.round(W / cz.ar); f.style.height = H + "px"; cz.W = W; cz.H = H;
+  cz.min = Math.min(W / cz.img.naturalWidth, H / cz.img.naturalHeight); cz.max = Math.max(cz.min * 5, Math.max(W / cz.img.naturalWidth, H / cz.img.naturalHeight) * 3);
+}
+function cApply() {
+  const im = cz.img, w = im.naturalWidth * cz.s, h = im.naturalHeight * cz.s;
+  cz.x = w <= cz.W ? (cz.W - w) / 2 : Math.min(0, Math.max(cz.W - w, cz.x));
+  cz.y = h <= cz.H ? (cz.H - h) / 2 : Math.min(0, Math.max(cz.H - h, cz.y));
+  const el = $("cimg"); el.style.width = im.naturalWidth + "px"; el.style.height = im.naturalHeight + "px";
+  el.style.transform = `translate(${cz.x}px,${cz.y}px) scale(${cz.s})`;
+  $("czoom").value = Math.round((Math.log(cz.s / cz.min) / Math.log(cz.max / cz.min)) * 100);
+}
+function cZoomTo(s, cx, cy) { s = Math.max(cz.min, Math.min(cz.max, s)); const k = s / cz.s; cz.x = cx - (cx - cz.x) * k; cz.y = cy - (cy - cz.y) * k; cz.s = s; cApply(); }
+function openCrop(src, kind, done) {
+  const img = new Image();
+  img.onload = () => {
+    cz = {img, kind, done, ar: CROP[kind].ar, s: 1, x: 0, y: 0};
+    $("cimg").src = img.src; $("cm").classList.add("on"); cLayout(); cz.s = cz.min; cApply();
+  };
+  img.onerror = () => alert("Could not read that picture. Try another one.");
+  img.src = src;
+}
+function cClose() { $("cm").classList.remove("on"); cz = null; }
+$("czoom").oninput = e => { if (!cz) return; cZoomTo(cz.min * Math.pow(cz.max / cz.min, e.target.value / 100), cz.W / 2, cz.H / 2); };
+$("cfit").onclick = () => { if (!cz) return; cz.s = cz.min; cApply(); };
+$("ccancel").onclick = cClose;
+$("csave").onclick = () => {
+  if (!cz) return; const {img, W, H, s, x, y} = cz, c = CROP[cz.kind], c2 = document.createElement("canvas");
+  c2.width = c.w; c2.height = Math.round(c.w / cz.ar);
+  const g = c2.getContext("2d"); g.fillStyle = "#fffdf8"; g.fillRect(0, 0, c2.width, c2.height);
+  const k = c2.width / W; g.imageSmoothingQuality = "high";
+  g.drawImage(img, x * k, y * k, img.naturalWidth * s * k, img.naturalHeight * s * k);
+  const d = smallJpeg(c2, c.q), fn = cz.done; cClose(); fn(d);
+};
+$("corig").onclick = () => { // whole picture, original shape, no frame
+  if (!cz) return; const {img, kind} = cz, c = CROP[kind], r = Math.min(1, c.w / Math.max(img.naturalWidth, img.naturalHeight)), c2 = document.createElement("canvas");
+  c2.width = Math.round(img.naturalWidth * r); c2.height = Math.round(img.naturalHeight * r);
+  c2.getContext("2d").drawImage(img, 0, 0, c2.width, c2.height);
+  const d = smallJpeg(c2, c.q), fn = cz.done; cClose(); fn(d);
+};
+(() => {
+  const f = $("cframe"); let drag = null; const pts = new Map(); let pinch = null;
+  f.addEventListener("pointerdown", e => { if (!cz) return; f.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); drag = {x: e.clientX, y: e.clientY, ox: cz.x, oy: cz.y}; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), s: cz.s}; } });
+  f.addEventListener("pointermove", e => { if (!cz || !pts.has(e.pointerId)) return; pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], r = f.getBoundingClientRect(); cZoomTo(pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); }
+    else if (drag) { cz.x = drag.ox + e.clientX - drag.x; cz.y = drag.oy + e.clientY - drag.y; cApply(); } });
+  const up = e => { pts.delete(e.pointerId); pinch = null; const p = [...pts.values()][0]; drag = p && cz ? {x: p.x, y: p.y, ox: cz.x, oy: cz.y} : null; };
+  f.addEventListener("pointerup", up); f.addEventListener("pointercancel", up);
+  f.addEventListener("wheel", e => { if (!cz) return; e.preventDefault(); const r = f.getBoundingClientRect(); cZoomTo(cz.s * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+  addEventListener("resize", () => { if (cz) { cLayout(); cz.s = Math.max(cz.min, Math.min(cz.max, cz.s)); cApply(); } });
+})();
+const setImg = {P: d => { imgP = d; showPrev("pPrev", d); }, C: d => { imgC = d; showPrev("cPrev", d); }, B: d => { imgB = d; showPrev("bPrev", d); }};
+function pickPhoto(input, kind) { const f = input.files[0]; if (!f) return; const u = URL.createObjectURL(f); openCrop(u, kind, setImg[kind]); }
+window.reCrop = kind => { const src = $({P: "pPrev", C: "cPrev", B: "bPrev"}[kind]).src; if (!src) return alert("Choose a photo first."); openCrop(src, kind, setImg[kind]); };
+$("pphoto").onchange = e => pickPhoto(e.target, "P");
+$("cphoto").onchange = e => pickPhoto(e.target, "C");
+$("bphoto").onchange = e => pickPhoto(e.target, "B");
+
+/* ---------- categories list used by product form and banner form ---------- */
+function fillCats() {
+  const names = [...new Set([...categories.map(c => c.name), ...products.map(p => p.cat)].filter(Boolean))];
+  $("catList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+  const cur = $("bcat").value;
+  $("bcat").innerHTML = `<option value="">Do nothing</option>` + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  $("bcat").value = names.includes(cur) ? cur : "";
+}
+
+/* ---------- products ---------- */
+window.resetP = () => {
+  editP_ = null; imgP = "";
+  ["pname", "pbar", "pcat", "pprice", "pmrp", "pdesc", "pphoto"].forEach(i => $(i).value = "");
+  showPrev("pPrev", ""); $("pTitle").textContent = "Add product"; note("pmsg", "");
+};
+window.saveProduct = async () => {
+  const name = $("pname").value.replace(/\s+/g, " ").trim(), price = Number($("pprice").value), mrp = $("pmrp").value === "" ? 0 : Number($("pmrp").value);
+  if (name.length < 2 || name.length > 80) return note("pmsg", "Product name must be 2 to 80 characters.");
+  if (!Number.isInteger(price) || price < 1 || price > 1000000) return note("pmsg", "Selling price must be a whole number from 1 to 10,00,000.");
+  if (mrp && (!Number.isInteger(mrp) || mrp < price || mrp > 1000000)) return note("pmsg", "MRP must be a whole number and not less than the selling price. Leave it empty for no discount.");
+  const bc = $("pbar").value.trim();
+  if (bc && !/^[\x20-\x7e]{1,40}$/.test(bc)) return note("pmsg", "The barcode can only have letters, numbers and normal symbols (up to 40).");
+  const dup = bc && products.find(p => p.id !== editP_ && (p.barcode || "").toLowerCase() === bc.toLowerCase());
+  if (dup) return note("pmsg", "This barcode is already used by: " + dup.name);
+  const data = {name, barcode: bc, cat: $("pcat").value.trim() || "General", price, mrp, desc: ($("pdesc").value || "").trim().slice(0, 600)};
+  if (imgP) data.image = imgP;
+  try {
+    if (editP_) await updateDoc(doc(db, "products", editP_), data);
+    else await addDoc(collection(db, "products"), {...data, image: imgP || "", stock: true, createdAt: serverTimestamp()});
+    resetP(); note("pmsg", "Saved.", true);
+  } catch (e) { note("pmsg", "Save failed. Check that you are logged in and the picture is not too big."); }
+};
+window.editP = id => {
+  const p = products.find(x => x.id === id); if (!p) return;
+  editP_ = id; imgP = "";
+  $("pname").value = p.name; $("pbar").value = p.barcode || ""; $("pcat").value = p.cat || ""; $("pprice").value = p.price; $("pmrp").value = p.mrp || ""; $("pdesc").value = p.desc || ""; $("pphoto").value = "";
+  $("pTitle").textContent = "Edit product"; showPrev("pPrev", p.image || ""); note("pmsg", "");
+  scrollTo({top: 0, behavior: "smooth"});
+};
+window.toggleStock = async id => { const p = products.find(x => x.id === id); await updateDoc(doc(db, "products", id), {stock: p.stock === false}); };
+window.delP = async id => { if (!confirm("Delete this product?")) return; try { await deleteDoc(doc(db, "products", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+function drawReviews() {
+  const nm = id => products.find(p => p.id === id)?.name || "(deleted product)";
+  $("rlist").innerHTML = reviews.length ? reviews.map(r => `
+    <div class="item">
+      <div class="t"><b>${esc(nm(r.productId))}</b><small>${"★".repeat(Number(r.rating) || 0)}${"☆".repeat(5 - (Number(r.rating) || 0))} · ${esc(r.name || "Customer")}</small><br>${r.text ? esc(r.text) : "<small>(no comment)</small>"}</div>
+      <div class="acts"><button class="btn sm red" onclick="delReview('${esc(r.id)}')">Delete</button></div>
+    </div>`).join("") : `<div class="empty">No reviews yet.</div>`;
+}
+window.delReview = async id => { if (!confirm("Delete this review?")) return; try { await deleteDoc(doc(db, "reviews", id)); } catch (e) { alert("Could not delete. Check that you are logged in."); } };
+function drawProducts() {
+  $("plist").innerHTML = products.length ? products.map(p => `
+    <div class="item">
+      <div class="th">${p.image ? `<img src="${esc(p.image)}" alt="">` : esc((p.name || "?").charAt(0).toUpperCase())}</div>
+      <div class="t"><b>${esc(p.name)}</b><small>${esc(p.cat)} · ₹${esc(p.price)} · ${p.barcode ? "Code " + esc(p.barcode) : "No barcode"}</small><br>
+        <span class="pill ${p.stock === false ? "out" : "in"}">${p.stock === false ? "Out of stock" : "In stock"}</span></div>
+      <div class="acts">
+        <button class="btn sm green" onclick="toggleStock('${p.id}')">${p.stock === false ? "Mark in" : "Mark out"}</button>
+        <button class="btn sm ghost" onclick="editP('${p.id}')">Edit</button>
+        <button class="btn sm ghost" onclick="printLabels('one','${p.id}')">Label</button>
+        <button class="btn sm red" onclick="delP('${p.id}')">Delete</button>
+      </div>
+    </div>`).join("") : `<div class="empty">No products yet. Add your first one above.</div>`;
+}
+
+/* ---------- offers ---------- */
+function offerRow(p) {
+  const on = p.offer === true;
+  return `<div class="item"><div class="th">${p.image ? `<img src="${esc(p.image)}" alt="">` : esc((p.name || "?").charAt(0).toUpperCase())}</div>
+    <div class="t"><b>${esc(p.name)}</b><small>${esc(catLabelA(p.cat))} · ₹${esc(p.price)}${p.mrp > p.price ? " (MRP ₹" + esc(p.mrp) + ")" : ""}</small><br>
+      <input id="fp_${p.id}" type="number" inputmode="numeric" placeholder="${on ? "New offer price (optional)" : "Offer price ₹"}" style="margin-top:6px;max-width:190px"></div>
+    <div class="acts">${on ? `<button class="btn sm ghost" onclick="setOffer('${p.id}',true)">Change price</button><button class="btn sm red" onclick="setOffer('${p.id}',false)">Remove</button>` : `<button class="btn sm green" onclick="setOffer('${p.id}',true)">Add to Offers</button>`}</div></div>`;
+}
+const catLabelA = n => { const c = categories.find(x => x.name === n); return c ? (c.label ? (c.parent ? c.parent + " - " : "") + c.label : c.name) : (n || ""); };
+window.drawOffers = force => {
+  if (!force && document.activeElement && /^fp_/.test(document.activeElement.id || "")) return;
+  const q = ($("fsearch").value || "").trim().toLowerCase(), l = products.filter(p => !q || (p.name || "").toLowerCase().includes(q));
+  const on = l.filter(p => p.offer === true), off = l.filter(p => p.offer !== true);
+  $("fon").innerHTML = on.length ? on.map(offerRow).join("") : `<div class="empty">No offer products yet. Add some below.</div>`;
+  $("foff").innerHTML = off.length ? off.map(offerRow).join("") : `<div class="empty">${products.length ? "Nothing to add." : "Add products first in the Products tab."}</div>`;
+};
+window.setOffer = async (id, on) => {
+  const p = products.find(x => x.id === id); if (!p) return;
+  const raw = (document.getElementById("fp_" + id) || {}).value, data = {offer: on};
+  if (on && raw !== "" && raw !== undefined) {
+    const np = Number(raw);
+    if (!Number.isInteger(np) || np < 1 || np > 1000000) return note("fmsg", "Offer price must be a whole number.");
+    if (np > p.price) return note("fmsg", "Offer price must be lower than the current price (₹" + p.price + ").");
+    data.price = np; data.mrp = p.mrp > np ? p.mrp : p.price;
+  }
+  try { await updateDoc(doc(db, "products", id), data); note("fmsg", on ? "Saved. It now shows on the shop's Offers page." : "Removed from Offers.", true); }
+  catch (e) { note("fmsg", "Could not save: " + (e.code || e.message)); }
+};
+
+/* ---------- categories ---------- */
+window.resetC = () => {
+  editC_ = null; imgC = "";
+  ["cname", "corder", "cphoto"].forEach(i => $(i).value = "");
+  $("cname").disabled = false; $("cparent").disabled = false; $("cparent").value = ""; showPrev("cPrev", ""); $("cTitle").textContent = "Add category"; note("cmsg", "");
+};
+window.saveCat = async () => {
+  const name = $("cname").value.replace(/\s+/g, " ").trim();
+  if (name.length < 2 || name.length > 40) return note("cmsg", "Category name must be 2 to 40 characters.");
+    const data = {order: Number($("corder").value) || 999};
+  if (imgC) data.image = imgC;
+  const parent = $("cparent").value, full = parent ? parent + " - " + name : name;
+  if (!editC_ && categories.some(c => (c.name || "").toLowerCase() === full.toLowerCase())) return note("cmsg", "This category already exists.");
+  try {
+    if (editC_) await updateDoc(doc(db, "categories", editC_), data);
+    else await addDoc(collection(db, "categories"), {...data, name: full, label: name, parent, image: imgC || "", createdAt: serverTimestamp()});
+    resetC(); note("cmsg", "Saved.", true);
+  } catch (e) { note("cmsg", "Save failed. Check that you are logged in and the Firestore rules are updated."); }
+};
+window.editC = id => {
+  const c = categories.find(x => x.id === id); if (!c) return;
+  editC_ = id; imgC = "";
+  $("cname").value = c.label || c.name; $("cname").disabled = true; $("cparent").value = c.parent || ""; $("cparent").disabled = true; $("corder").value = c.order && c.order !== 999 ? c.order : ""; $("cphoto").value = "";
+  $("cTitle").textContent = "Edit category (name cannot change)"; showPrev("cPrev", c.image || ""); note("cmsg", "");
+  scrollTo({top: 0, behavior: "smooth"});
+};
+window.delC = async id => { if (!confirm("Delete this category? Products keep their category name.")) return; try { await deleteDoc(doc(db, "categories", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+function drawCats() {
+  const tops = categories.filter(c => !c.parent), ordered = [];
+  tops.forEach(t => { ordered.push(t); categories.filter(c => c.parent === t.name).forEach(k => ordered.push(k)); });
+  categories.filter(c => c.parent && !tops.some(t => t.name === c.parent)).forEach(k => ordered.push(k));
+  $("cparent").innerHTML = `<option value="">- Main category -</option>` + tops.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
+  $("clist").innerHTML = ordered.length ? ordered.map(c => `
+    <div class="item"${c.parent ? ' style="margin-left:26px"' : ""}>
+      <div class="th round">${c.image ? `<img src="${esc(c.image)}" alt="">` : esc((c.label || c.name || "?").charAt(0).toUpperCase())}</div>
+      <div class="t"><b>${esc(c.label || c.name)}</b><small>${c.parent ? "inside " + esc(c.parent) + " - " : ""}${products.filter(p => p.cat === c.name).length} products</small></div>
+      <div class="acts">
+        <button class="btn sm ghost" onclick="editC('${c.id}')">Edit</button>
+        <button class="btn sm red" onclick="delC('${c.id}')">Delete</button>
+      </div>
+    </div>`).join("") : `<div class="empty">No categories yet. Add one above.</div>`;
+}
+const SEED_TOPS = ["Anti Tarnish Gold", "Anti Tarnish Silver", "Imitation (Covering)", "Toys", "Studs", "Jhumka", "Bangles", "Birthday Items", "Gift Items", "Return Gifts"];
+const SEED_SUBS = ["Short Chain", "Medium Chain", "Long Chain", "Stud", "Jhumka", "Bangles", "Bracelet", "Necklace"];
+const SEED_STUDS = ["Ear Cuffs"];
+const SEED_GOLD = ["Kadas", "Chains", "Studs", "Arm Cuffs", "Hip Chains"];
+const SEED_SILVER = ["Chains"];
+window.cleanCats = async () => {
+  const keep = new Set([...SEED_TOPS, ...SEED_SUBS.map(n => "Imitation (Covering) - " + n), ...SEED_STUDS.map(n => "Studs - " + n), ...SEED_GOLD.map(n => "Anti Tarnish Gold - " + n), ...SEED_SILVER.map(n => "Anti Tarnish Silver - " + n)].map(n => n.toLowerCase()));
+  const extra = categories.filter(c => !keep.has((c.name || "").toLowerCase()));
+  if (!extra.length) return note("smsg", "No other categories to delete.", true);
+  if (!confirm("Delete these " + extra.length + " categories?\n\n" + extra.map(c => c.name).join(", ") + "\n\nProducts are not deleted.")) return;
+  try { for (const c of extra) await deleteDoc(doc(db, "categories", c.id)); note("smsg", extra.length + " categories deleted.", true); }
+  catch (e) { note("smsg", "Could not delete: " + (e.code || e.message)); }
+};
+window.seedCats = async () => {
+  const have = new Set(categories.map(c => (c.name || "").toLowerCase()));
+  const jobs = [];
+  SEED_TOPS.forEach((n, i) => { if (!have.has(n.toLowerCase())) jobs.push({name: n, label: n, parent: "", order: i + 1}); });
+  SEED_SUBS.forEach((n, i) => { const full = "Imitation (Covering) - " + n; if (!have.has(full.toLowerCase())) jobs.push({name: full, label: n, parent: "Imitation (Covering)", order: i + 1}); });
+  SEED_STUDS.forEach((n, i) => { const full = "Studs - " + n; if (!have.has(full.toLowerCase())) jobs.push({name: full, label: n, parent: "Studs", order: i + 1}); });
+  SEED_GOLD.forEach((n, i) => { const full = "Anti Tarnish Gold - " + n; if (!have.has(full.toLowerCase())) jobs.push({name: full, label: n, parent: "Anti Tarnish Gold", order: i + 1}); });
+  SEED_SILVER.forEach((n, i) => { const full = "Anti Tarnish Silver - " + n; if (!have.has(full.toLowerCase())) jobs.push({name: full, label: n, parent: "Anti Tarnish Silver", order: i + 1}); });
+  if (!jobs.length) return note("smsg", "All your categories are already there.", true);
+  try { for (const j of jobs) await addDoc(collection(db, "categories"), {...j, image: "", createdAt: serverTimestamp()}); note("smsg", jobs.length + " categories added. Now add a picture to each from the list below (Edit).", true); }
+  catch (e) { note("smsg", "Could not add: " + (e.code || e.message)); }
+};
+
+/* ---------- banners ---------- */
+window.resetB = () => {
+  editB_ = null; imgB = "";
+  ["bphoto", "border"].forEach(i => $(i).value = ""); $("bcat").value = "";
+  showPrev("bPrev", ""); $("bTitle").textContent = "Add offer banner"; note("bmsg", "");
+};
+window.saveBanner = async () => {
+  if (!editB_ && !imgB) return note("bmsg", "Choose an offer picture first.");
+  const data = {cat: $("bcat").value, order: Number($("border").value) || 999};
+  if (imgB) data.image = imgB;
+  try {
+    if (editB_) await updateDoc(doc(db, "banners", editB_), data);
+    else await addDoc(collection(db, "banners"), {...data, image: imgB, createdAt: serverTimestamp()});
+    resetB(); note("bmsg", "Saved. It now slides on your shop.", true);
+  } catch (e) { note("bmsg", "Save failed. Check that you are logged in and the Firestore rules are updated."); }
+};
+window.editB = id => {
+  const b = banners.find(x => x.id === id); if (!b) return;
+  editB_ = id; imgB = "";
+  $("bcat").value = b.cat || ""; $("border").value = b.order && b.order !== 999 ? b.order : ""; $("bphoto").value = "";
+  $("bTitle").textContent = "Edit offer banner"; showPrev("bPrev", b.image || ""); note("bmsg", "");
+  scrollTo({top: 0, behavior: "smooth"});
+};
+window.delB = async id => { if (!confirm("Delete this banner?")) return; try { await deleteDoc(doc(db, "banners", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+function drawBanners() {
+  $("blist").innerHTML = banners.length ? banners.map((b, i) => `
+    <div class="item">
+      <div class="th wide"><img src="${esc(b.image)}" alt=""></div>
+      <div class="t"><b>Banner ${i + 1}</b><small>${b.cat ? "Opens: " + esc(b.cat) : "No link"}</small></div>
+      <div class="acts">
+        <button class="btn sm ghost" onclick="editB('${b.id}')">Edit</button>
+        <button class="btn sm red" onclick="delB('${b.id}')">Delete</button>
+      </div>
+    </div>`).join("") : `<div class="empty">No banners yet. Your shop shows a default welcome banner until you add one.</div>`;
+}
+
+/* ---------- customers (grouped by phone number) ---------- */
+const DEAD = ["cancelled", "payment cancelled", "payment pending"];
+const whenOf = o => o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"}) : "Just now";
+window.drawCustomers = () => {
+  const q = ($("usearch").value || "").trim().toLowerCase(), map = new Map();
+  ordersAll.forEach(o => {
+    const ph = String(o.phone || "").replace(/\D/g, "").slice(-10) || "unknown";
+    let c = map.get(ph);
+    if (!c) { c = {phone: ph, name: o.name, addr: o.address, orders: [], acct: false}; map.set(ph, c); }
+    c.orders.push(o); if (o.uid) c.acct = true;
+  });
+  const all = [...map.values()].map(c => {
+    const good = c.orders.filter(o => !DEAD.includes(o.status));
+    return {...c, count: good.length, total: good.reduce((s, o) => s + (Number(o.total) || 0), 0)};
+  });
+  const repeat = all.filter(c => c.count >= 2).length;
+  $("ucount").textContent = all.length ? `${all.length} customer${all.length > 1 ? "s" : ""} · ${repeat} repeat buyer${repeat === 1 ? "" : "s"} (cancelled and unpaid orders are not counted in totals)` : "Everyone who has ordered, grouped by phone number.";
+  const l = all.filter(c => !q || (c.name || "").toLowerCase().includes(q) || c.phone.includes(q));
+  $("ulist").innerHTML = l.length ? l.map(c => `<details class="cust"><summary><span><span class="nm">${esc(c.name)}</span>${c.count >= 2 ? '<span class="tagb">Repeat</span>' : ""}${c.acct ? '<span class="tagb">Account</span>' : ""}<br><span class="meta">${esc(c.phone)} · ${c.count} order${c.count === 1 ? "" : "s"} · ₹${c.total.toLocaleString("en-IN")}</span></span><span class="meta">▾</span></summary>
+    <div class="body"><div><a href="tel:${esc(c.phone)}">Call</a> · <a href="https://wa.me/91${esc(c.phone)}" target="_blank" rel="noopener">WhatsApp</a></div><div class="meta" style="margin:4px 0 6px">${esc(c.addr)}</div>
+    ${c.orders.map(o => `<div class="od"><div class="r"><b>₹${esc(o.total)} · ${o.mode === "online" ? "Online" : "COD"}</b><span class="pill ${esc(String(o.status).replace(" ", "-"))}">${esc(o.status)}</span></div><div class="meta">${esc(whenOf(o))}</div><div>${(o.items || []).map(i => `${esc(i.name)} × ${esc(i.qty)}`).join(", ")}</div></div>`).join("")}</div></details>`).join("")
+    : `<div class="empty">${all.length ? "No customer matches your search." : "No customers yet. They appear here after their first order."}</div>`;
+};
+function drawAccounts() {
+  $("alist").innerHTML = accounts.length ? accounts.map(u => `<div class="item"><div class="th round">${esc((u.name || u.email || "?").charAt(0).toUpperCase())}</div><div class="t"><b>${esc(u.name || "No name")}</b><small>${esc(u.email)}${u.lastLogin?.seconds ? " · last login " + esc(whenOf({createdAt: u.lastLogin})) : ""}</small></div></div>`).join("") : `<div class="empty">No one has logged in yet.</div>`;
+}
+
+
+/* ---------- barcodes, labels, scan to pack ---------- */
+const C128 = "212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
+function barcodeSvg(text, h) {
+  const codes = [104]; for (const ch of text) codes.push(ch.charCodeAt(0) - 32);
+  let sum = 104; for (let i = 1; i < codes.length; i++) sum += codes[i] * i;
+  codes.push(sum % 103, 106);
+  let x = 10, bars = "";
+  codes.forEach(c => { const p = C128[c]; for (let k = 0; k < p.length; k++) { const w = +p[k]; if (k % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="${h}"/>`; x += w; } });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x + 10} ${h}" preserveAspectRatio="none" shape-rendering="crispEdges" style="width:100%;height:${h}px;display:block"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${bars}</g></svg>`;
+}
+window.makeCode = () => { $("pbar").value = nextCode(); };
+const ocode = id => "BFO-" + String(id).slice(0, 6).toUpperCase();
+const nextCode = (skip = 0) => { let m = 0; products.forEach(p => { const r = /^BF(\d{5})$/.exec(p.barcode || ""); if (r) m = Math.max(m, +r[1]); }); return "BF" + String(m + 1 + skip).padStart(5, "0"); };
+const printDoc = (w, title, body, css) => { w.document.open(); w.document.write(`<!doctype html><meta charset="utf-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;margin:10mm}${css}</style>${body}<script>setTimeout(function(){window.print()},400)<\/script>`); w.document.close(); };
+window.printLabels = async (mode, id) => {
+  const w = window.open("", "_blank"); if (!w) return note("lmsg", "Please allow pop-ups for this page, then try again.");
+  const copies = Math.max(1, Math.min(20, parseInt($("lcopies").value) || 1));
+  let list = [];
+  try {
+    if (mode === "one") list = products.filter(p => p.id === id && p.barcode);
+    else if (mode === "mine") list = products.filter(p => /^BF\d{5}$/.test(p.barcode || ""));
+    else {
+      const miss = products.filter(p => !p.barcode);
+      for (let i = 0; i < miss.length; i++) { const c = nextCode(i); await updateDoc(doc(db, "products", miss[i].id), {barcode: c}); miss[i].barcode = c; }
+      list = miss;
+    }
+  } catch (e) { w.close(); return note("lmsg", "Could not save the codes: " + (e.code || e.message)); }
+  if (!list.length) { w.close(); return note("lmsg", mode === "one" ? "This product has no barcode yet. Edit it and press Make a code." : "No products to print. Every product already has a barcode."); }
+  let body = '<div class="g">'; list.forEach(p => { for (let k = 0; k < copies; k++) body += `<div class="l"><div class="s">Bhagavan Fancy</div><div class="n">${esc((p.name || "").slice(0, 34))}</div>${barcodeSvg(p.barcode, 44)}<div class="c">${esc(p.barcode)}</div></div>`; });
+  printDoc(w, "Barcode labels", body + "</div>", ".g{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}.l{border:1px dashed #999;padding:3mm;text-align:center;break-inside:avoid}.s{font-size:9px;color:#555}.n{font-size:12px;font-weight:bold;margin:2px 0 4px;height:30px;overflow:hidden}.c{font:12px monospace;letter-spacing:1px;margin-top:2px}");
+  note("lmsg", `Printing ${list.length * copies} label(s).`, true);
+};
+const orderByCode = c => { const k = String(c).trim().replace(/^BFO-/i, "").toUpperCase(); return k.length >= 4 ? ordersAll.find(o => o.id.slice(0, k.length).toUpperCase() === k) : null; };
+window.scanOrderBox = () => { const v = $("oscan").value.trim(); $("oscan").value = ""; if (!v) return; const o = orderByCode(v); if (!o) { beep(false); return note("omsg", "No order found for: " + v); } note("omsg", ""); openPack(o.id); };
+window.printSlip = id => {
+  const o = ordersAll.find(x => x.id === id); if (!o) return;
+  const w = window.open("", "_blank"); if (!w) return alert("Please allow pop-ups for this page, then try again.");
+  const ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+  const rows = (o.items || []).map(i => `<tr><td>${esc(i.name)}</td><td style="text-align:center">${esc(i.qty)}</td><td style="text-align:right">₹${esc(i.price * i.qty)}</td></tr>`).join("");
+  printDoc(w, "Packing slip " + ocode(id), `<div class="p"><h2>Bhagavan Fancy</h2><div class="m">Attur, Tamil Nadu · WhatsApp 9489190666</div>${barcodeSvg(ocode(id), 60)}<div class="oc">${ocode(id)}</div>
+    <div class="b"><b>Deliver to</b><br>${esc(o.name)}<br>${esc(o.address).replace(/\n/g, "<br>")}<br>Phone: ${esc(ph)}</div>
+    <table><tr><th style="text-align:left">Item</th><th>Qty</th><th style="text-align:right">Price</th></tr>${rows}</table>
+    <div class="t">Total ₹${esc(o.total)} · ${o.mode === "online" ? "Paid online" : (o.pay === "paid" ? "Paid" : "Cash on delivery")}</div><div class="m">Thank you for shopping with us. A store of feelings and emotions.</div></div>`,
+    ".p{max-width:130mm;border:1px solid #000;padding:8mm}h2{margin:0}.m{font-size:12px;color:#444;margin:4px 0 8px}.oc{font:bold 16px monospace;text-align:center;letter-spacing:2px;margin:3px 0 8px}.b{border:1px solid #000;padding:6px;margin:8px 0;font-size:14px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #ccc;padding:4px}.t{font-weight:bold;margin:8px 0}");
+};
+let ac; const beep = ok => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = ok ? 880 : 200; g.gain.value = .07; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + (ok ? .1 : .4)); } catch (e) {} };
+const pk = {id: null, got: {}, done: false};
+const pkOrder = () => ordersAll.find(o => o.id === pk.id);
+const pkFocus = () => { if (matchMedia("(pointer:fine)").matches) $("pkScan").focus(); };
+const pkFlash = (t, ok) => { $("pkMsg").textContent = t; $("pkMsg").className = "pkmsg " + (ok ? "ok" : "bad"); beep(ok); };
+window.openPack = (id, cam) => { const o = ordersAll.find(x => x.id === id); if (!o) return; pk.id = id; pk.got = {}; pk.done = false; $("pk").classList.add("on"); $("pkMsg").textContent = ""; $("pkMsg").className = "pkmsg"; $("pkScan").value = ""; pkDraw(); pkFocus(); if (cam) camPack(); else camStopNow(); };
+$("pk").addEventListener("click", e => { if (!e.target.closest("button,.pkcard")) pkFocus(); });
+window.pkClose = () => { camStopNow(); $("pk").classList.remove("on"); pk.id = null; };
+window.pkReset = () => { pk.got = {}; pk.done = false; $("pkMsg").textContent = ""; pkDraw(); pkFocus(); };
+const pkProd = it => products.find(p => p.id === it.id);
+function pkDraw() {
+  const o = pkOrder(); if (!o) return;
+  const items = o.items || [], need = items.reduce((a, i) => a + Number(i.qty), 0), have = items.reduce((a, i, n) => a + (pk.got[n] || 0), 0);
+  $("pkTitle").textContent = "Pack order " + ocode(o.id);
+  $("pkSub").textContent = `${o.name} · ${items.length} product${items.length === 1 ? "" : "s"} · ${o.status}`;
+  $("pkCnt").textContent = `${have} of ${need} items packed`;
+  $("pkList").innerHTML = (o.status === "payment pending" ? `<div class="pkmsg bad">Payment is still pending for this order.</div>` : "") + items.map((it, n) => {
+    const p = pkProd(it), g = pk.got[n] || 0, full = g >= it.qty;
+    return `<div class="pkcard ${full ? "done" : ""}" onclick="pkTap(${n})">${p && p.image ? `<img src="${esc(p.image)}" alt="">` : `<div class="ph">${esc((it.name || "?").charAt(0))}</div>`}
+      <div><div class="nm">${esc(it.name)}</div><div class="cd">${p && p.barcode ? "Code " + esc(p.barcode) : "No barcode: tap to tick"}</div></div>
+      <div class="st">${full ? "Done" : g + " / " + esc(it.qty)}</div></div>`;
+  }).join("") + (pk.done ? `<div class="pkdone">All items packed. Order marked Packed. Scan the next order code to continue.</div>` : "");
+}
+window.pkTap = n => { const o = pkOrder(), it = o && o.items[n]; if (!it) return; if ((pk.got[n] || 0) < it.qty) { pk.got[n] = (pk.got[n] || 0) + 1; pkFlash(`${it.name} ticked`, true); } pkDraw(); pkCheck(); pkFocus(); };
+window.pkEnter = () => { const c = $("pkScan").value.trim(); $("pkScan").value = ""; if (!c) return; pkScan(c); };
+function pkScan(c) {
+  if (/^BFO-/i.test(c)) { const x = orderByCode(c); if (x) return openPack(x.id, !!camStop); return pkFlash("No order found for " + c, false); }
+  const o = pkOrder(); if (!o) return;
+  const hit = (o.items || []).map((it, n) => ({it, n, p: pkProd(it)})).filter(m => m.p && (m.p.barcode || "").toLowerCase() === c.toLowerCase());
+  if (!hit.length) { const other = products.find(p => (p.barcode || "").toLowerCase() === c.toLowerCase()); pkFlash(other ? `WRONG ITEM: ${other.name} is not in this order` : `Unknown code: ${c}`, false); return; }
+  const m = hit.find(x => (pk.got[x.n] || 0) < x.it.qty);
+  if (!m) { pkFlash(`${hit[0].it.name}: already scanned all ${hit[0].it.qty}`, false); return; }
+  pk.got[m.n] = (pk.got[m.n] || 0) + 1; pkFlash(`OK: ${m.it.name}`, true); pkDraw(); pkCheck();
+}
+async function pkCheck() {
+  const o = pkOrder(); if (!o || pk.done) return;
+  if (!(o.items || []).every((it, n) => (pk.got[n] || 0) >= it.qty)) return;
+  pk.done = true; await markPacked(o); pkDraw();
+}
+async function markPacked(o) {
+  if (o.status === "new" || o.status === "paid") { try { await updateDoc(doc(db, "orders", o.id), {status: "packed", packedAt: serverTimestamp()}); } catch (e) { alert("All items scanned, but the status could not be saved: " + (e.code || e.message)); } }
+  pkFlash("All items packed", true);
+}
+window.pkForce = async () => { const o = pkOrder(); if (!o || !confirm("Mark this order as Packed without scanning every item?")) return; pk.done = true; await markPacked(o); pkDraw(); };
+window.pkSlip = () => { if (pk.id) printSlip(pk.id); };
+
+
+/* ---------- phone camera scanning ---------- */
+let camStop = null;
+const camStopNow = () => { if (camStop) camStop(); };
+let zxLoad = null;
+const loadZX = () => zxLoad || (zxLoad = new Promise((ok, no) => { if (window.ZXing) return ok(window.ZXing); const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"; sc.onload = () => ok(window.ZXing); sc.onerror = () => { zxLoad = null; no(new Error("load")); }; document.head.appendChild(sc); }));
+async function camStart(box, onCode) {
+  camStopNow();
+  box.hidden = false; box.innerHTML = '<video playsinline muted></video><div class="pkmsg" style="margin:4px 0">Point the camera at the barcode</div><button type="button" class="btn sm ghost camx">Stop camera</button>';
+  const v = box.querySelector("video"), fail = t => { box.innerHTML = `<div class="pkmsg bad">${t}</div>`; };
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}}, audio: false}); }
+  catch (e) { return fail("The camera could not start. Allow the camera when the browser asks, and open admin on its https address."); }
+  let alive = true, det = null, zx = null, rd = null;
+  if ("BarcodeDetector" in window) { try { det = new BarcodeDetector({formats: ["code_128", "ean_13", "ean_8", "upc_a", "upc_e", "code_39", "itf"]}); } catch (e) {} }
+  v.srcObject = stream; await v.play().catch(() => {});
+  camStop = () => { alive = false; stream.getTracks().forEach(t => t.stop()); box.hidden = true; box.innerHTML = ""; camStop = null; };
+  box.querySelector(".camx").onclick = camStopNow;
+  if (!det) {
+    try { zx = await loadZX(); rd = new zx.MultiFormatReader(); rd.setHints(new Map([[zx.DecodeHintType.TRY_HARDER, true]])); }
+    catch (e) { camStopNow(); box.hidden = false; return fail("This browser needs an internet connection to start the scanner. Try again, or use Chrome."); }
+  }
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", {willReadFrequently: true});
+  let last = "", lastT = 0;
+  const loop = async () => {
+    if (!alive) return;
+    try {
+      let txt = "";
+      if (det) { const r = await det.detect(v); if (r.length) txt = r[0].rawValue; }
+      else if (v.videoWidth) { cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); try { txt = rd.decode(new zx.BinaryBitmap(new zx.HybridBinarizer(new zx.HTMLCanvasElementLuminanceSource(cv)))).getText(); } catch (e) {} }
+      if (txt && (txt !== last || Date.now() - lastT > 2500)) { last = txt; lastT = Date.now(); if (navigator.vibrate) navigator.vibrate(60); onCode(txt); }
+    } catch (e) {}
+    if (alive) setTimeout(loop, 180);
+  };
+  loop();
+}
+window.camProd = () => camStart($("camP"), c => { $("pbar").value = c.slice(0, 40); camStopNow(); note("pmsg", "Barcode filled in. Press Save product.", true); });
+window.camOrder = () => camStart($("camO"), c => { const o = /^BFO-/i.test(c) ? orderByCode(c) : null; if (!o) { beep(false); return note("omsg", "That is not an order code: " + c); } note("omsg", ""); camStopNow(); openPack(o.id, true); });
+window.camPack = () => camStart($("camK"), c => pkScan(c));
+
+/* ---------- orders ---------- */
+const STATUSES = ["new", "payment pending", "paid", "packed", "shipped", "delivered", "cancelled", "payment cancelled"];
+window.setStatus = (id, v) => updateDoc(doc(db, "orders", id), {status: v}).catch(e => alert("Could not update: " + (e.code || e.message)));
+window.setPay = (id, v) => updateDoc(doc(db, "orders", id), {pay: v ? "paid" : "unpaid"}).catch(e => alert("Could not update: " + (e.code || e.message)));
+window.saveTrack = async id => {
+  const g = k => document.getElementById(k + "_" + id).value.trim();
+  const url = g("turl"); if (url && !/^https:\/\//.test(url)) return alert("The tracking link must start with https://");
+  try { await updateDoc(doc(db, "orders", id), {courier: g("tcour").slice(0, 40), trackingNo: g("tno").slice(0, 40), trackUrl: url.slice(0, 300)}); alert("Tracking saved. The customer can see it in My Orders."); }
+  catch (e) { alert("Could not save: " + (e.code || e.message)); }
+};
+window.waUpdate = id => {
+  const o = ordersAll.find(x => x.id === id); if (!o) return;
+  const ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+  const msg = `Hello ${o.name}, your Bhagavan Fancy order (${id.slice(0, 6).toUpperCase()}) is now: ${o.status}.` + (o.trackingNo ? ` ${o.courier || "Courier"} tracking number: ${o.trackingNo}.${o.trackUrl ? " Track here: " + o.trackUrl : ""}` : "") + " Thank you for shopping with us!";
+  window.open("https://wa.me/91" + ph + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+};
+function drawOrders(list) {
+  const n = list.filter(o => o.status === "new" || o.status === "paid").length;
+  $("newCount").textContent = n ? `(${n})` : "";
+  $("olist").innerHTML = list.length ? list.map(o => {
+    const ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+    const when = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleString("en-IN") : "";
+    return `<div class="box ord">
+      <div class="top"><b>₹${esc(o.total)} · ${o.mode === "online" ? "Online" : "Cash on delivery"}</b><span class="pill ${esc(String(o.status).replace(" ", "-"))}">${esc(o.status)}</span></div>
+      <small style="color:var(--muted)">${esc(when)} · Order code <b>${ocode(o.id)}</b></small>
+      <div class="items">${(o.items || []).map(i => `${esc(i.name)} × ${esc(i.qty)}`).join("<br>")}</div>
+      <div class="who"><b>${esc(o.name)}</b> · <a href="tel:${ph}">${esc(ph)}</a> · <a href="https://wa.me/91${ph}" target="_blank" rel="noopener">WhatsApp</a></div>
+      <div class="addr">${esc(o.address)}</div>
+      <small style="color:var(--muted)">${o.email ? "Account: " + esc(o.email) : "Guest order"}</small>
+      ${o.paymentId ? `<small style="color:var(--muted)">Payment ID: ${esc(o.paymentId)}</small>` : ""}
+      <div class="row" style="margin-top:8px"><button class="btn sm green" onclick="openPack('${o.id}')">Scan to pack</button><button class="btn sm ghost" onclick="printSlip('${o.id}')">Print packing slip</button></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" style="width:auto;min-height:0;margin:0" ${o.pay === "paid" ? "checked" : ""} onchange="setPay('${o.id}',this.checked)"> Money received (mark paid)</label>
+      <div class="row" style="margin-top:8px"><input id="tcour_${o.id}" placeholder="Courier (e.g. DTDC)" value="${esc(o.courier || "")}"><input id="tno_${o.id}" placeholder="Tracking number" value="${esc(o.trackingNo || "")}"></div>
+      <input id="turl_${o.id}" placeholder="Tracking link (optional, https://...)" value="${esc(o.trackUrl || "")}">
+      <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="saveTrack('${o.id}')">Save tracking</button><button class="btn ghost" onclick="waUpdate('${o.id}')">Send update on WhatsApp</button></div>
+      <select aria-label="Order status" onchange="setStatus('${o.id}',this.value)">${STATUSES.map(s => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+    </div>`;
+  }).join("") : '<div class="box"><div class="empty">No orders yet.</div></div>';
+}
+</script>
+</body>
+</html>

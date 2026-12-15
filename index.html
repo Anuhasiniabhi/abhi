@@ -865,20 +865,34 @@ let vrec = null, vpend = null;
 const vsay = (t, ok) => { $("vres").textContent = t; $("vres").className = "vres " + (ok ? "ok" : "bad"); };
 setTimeout(() => { const c = $("vauto"); if (c) { c.checked = vauto(); c.onchange = () => { try { localStorage.setItem("bf_vauto", c.checked ? "1" : "0"); } catch (e) {} }; } }, 0);
 let vmic = false;
-window.vpToggle = () => { $("vp").hidden = !$("vp").hidden; if ($("vp").hidden) vstop(); else if (!VSR) vsay("This browser cannot listen. Please open admin in Chrome.", false); };
-window.vpClose = () => { $("vp").hidden = true; vstop(); };
+window.vpToggle = () => { $("vp").hidden = !$("vp").hidden; if ($("vp").hidden) { vkeep = false; vstop(); } else if (!VSR) vsay("This browser cannot listen. Please open admin in Chrome.", false); };
+window.vpClose = () => { $("vp").hidden = true; vkeep = false; vstop(); $("vlisten").textContent = "Tap and speak"; };
 const vstop = () => { try { if (vrec) vrec.stop(); } catch (e) {} };
+let vkeep = false, vgot = "";
 window.vpListen = async () => {
   if (!VSR) return vsay("This browser cannot listen. Please open admin in Chrome.", false);
-  if (vrec) return vstop();
-  if (!vmic && navigator.mediaDevices) { try { const st = await navigator.mediaDevices.getUserMedia({audio: true}); st.getTracks().forEach(t => t.stop()); vmic = true; } catch (e) { return vsay("The microphone is blocked. Tap the lock icon next to the address, set Microphone to Allow, then try again.", false); } }
-  const r = new VSR(); r.lang = $("vlang").value; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; vrec = r;
-  $("vlisten").textContent = "Listening... tap to stop"; $("vact").innerHTML = ""; $("vtext").textContent = ""; vsay("", true); let got = "";
-  r.onresult = e => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t; $("vtext").textContent = "“" + t + "”"; };
-  r.onerror = e => vsay(e.error === "not-allowed" ? "The microphone is blocked. Allow the microphone for this page in the browser." : e.error === "no-speech" ? "I did not hear anything. Tap and try again." : "Voice problem: " + e.error, false);
-  r.onend = () => { vrec = null; $("vlisten").textContent = "Tap and speak"; if (got.trim()) vhandle(got.trim()); };
-  try { r.start(); } catch (e) { vrec = null; $("vlisten").textContent = "Tap and speak"; }
+  if (vkeep) { vkeep = false; vstop(); $("vlisten").textContent = "Tap and speak"; return; }
+  vkeep = true; $("vlisten").textContent = "Listening... tap to stop"; $("vact").innerHTML = ""; $("vtext").textContent = ""; vsay("Listening. Speak, pause, and it fills. Tap again to stop.", true);
+  vgo();
 };
+function vgo() {
+  const r = new VSR(); r.lang = $("vlang").value; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; vrec = r; let done = 0;
+  r.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) { if (i >= done) { done = i + 1; if (t.trim()) vhandle(t.trim()); } } else interim += t;
+    }
+    if (interim) $("vtext").textContent = "“" + interim + "”";
+  };
+  r.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    vkeep = false; $("vlisten").textContent = "Tap and speak";
+    vsay(e.error === "not-allowed" ? "The microphone is blocked. Tap the lock icon next to the address, set Microphone to Allow, then try again." : "Voice problem: " + e.error, false);
+  };
+  r.onend = () => { vrec = null; if (vkeep) { setTimeout(() => { if (vkeep && !vrec) { try { vgo(); } catch (e) { vkeep = false; $("vlisten").textContent = "Tap and speak"; } } }, 250); } else $("vlisten").textContent = "Tap and speak"; };
+  try { r.start(); } catch (e) { vrec = null; vkeep = false; $("vlisten").textContent = "Tap and speak"; }
+}
 const TAMAP = [[/புதிய பொருள்|பொருள் சேர்/g, "add product "], [/பெயர்/g, " name "], [/வகை/g, " category "], [/எம்\s?ஆர்\s?பி/g, " mrp "], [/விலை/g, " price "], [/ஸ்டாக்|இருப்பு|எண்ணிக்கை/g, " stock "], [/பார்கோடு|பார்கோட்/g, " barcode "], [/விவரம்/g, " description "], [/சலுகை/g, " offer "], [/நீக்கு/g, " remove "], [/ஆர்டர்கள்|ஆர்டர்/g, " orders "], [/பொருட்கள்/g, " products "], [/திற|காட்டு/g, "open "], [/புதிய/g, " new "], [/அனுப்பப்பட்ட/g, " shipped "], [/பேக்/g, " packed "], [/ரத்து/g, " cancelled "]];
 const NW = {zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90};
 const numWords = t => t.replace(/\b(?:(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|and)\s*)+\b/g, m => { let tot = 0, cur = 0, any = false; for (const w of m.trim().split(/\s+/)) { if (w === "and") continue; if (w in NW) { cur += NW[w]; any = true; } else if (w === "hundred") { cur = (cur || 1) * 100; any = true; } else if (w === "thousand") { tot += (cur || 1) * 1000; cur = 0; any = true; } } return any ? " " + (tot + cur) + " " : m; });

@@ -939,7 +939,7 @@ function vProduct(t) {
   if (fresh) resetP();
   show("p");
   const rest = t.replace(/^(?:(?:add|new|create)\s+(?:a\s+|new\s+)?)?product\s*/, ""), re = /\b(name|category|price|mrp|stock|quantity|barcode|description)\b/g, ks = [...rest.matchAll(re)], parts = {};
-  const lead = rest.slice(0, ks.length ? ks[0].index : rest.length).trim(); if (lead) parts.name = lead;
+  const lead = rest.slice(0, ks.length ? ks[0].index : rest.length).replace(/\b(?:and|also|then|ok|okay|next|now|with|the|is|it)\b/g, " ").replace(/\s+/g, " ").trim(); if (lead) parts.name = lead;
   ks.forEach((k, i) => { parts[k[1]] = rest.slice(k.index + k[0].length, i + 1 < ks.length ? ks[i + 1].index : rest.length).trim(); });
   const done = [], bad = [];
   if (parts.name) { $("pname").value = vtitle(parts.name).slice(0, 80); done.push("name"); }

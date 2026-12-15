@@ -125,6 +125,7 @@ a{color:var(--primary)}
   <button id="vbtn" class="vbtn" onclick="vpToggle()" aria-label="Voice assistant"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <div id="vp" class="vp" hidden>
     <div class="vph"><b>Voice assistant</b><select id="vlang" aria-label="Language"><option value="en-IN">English</option><option value="ta-IN">தமிழ்</option></select><button class="btn sm ghost" onclick="vpClose()">Close</button></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:14px"><input type="checkbox" id="vauto" style="width:auto;margin:0"> Do stock and offer changes without asking</label>
     <button class="btn green" id="vlisten" onclick="vpListen()" style="width:100%">Tap and speak</button>
     <div id="vtext" class="vtext"></div><div id="vres" class="vres"></div><div id="vact" class="row"></div>
     <details style="margin-top:8px"><summary>What can I say?</summary><div class="hint">
@@ -862,12 +863,15 @@ async function shipCode(c) {
 const VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let vrec = null, vpend = null;
 const vsay = (t, ok) => { $("vres").textContent = t; $("vres").className = "vres " + (ok ? "ok" : "bad"); };
+setTimeout(() => { const c = $("vauto"); if (c) { c.checked = vauto(); c.onchange = () => { try { localStorage.setItem("bf_vauto", c.checked ? "1" : "0"); } catch (e) {} }; } }, 0);
+let vmic = false;
 window.vpToggle = () => { $("vp").hidden = !$("vp").hidden; if ($("vp").hidden) vstop(); else if (!VSR) vsay("This browser cannot listen. Please open admin in Chrome.", false); };
 window.vpClose = () => { $("vp").hidden = true; vstop(); };
 const vstop = () => { try { if (vrec) vrec.stop(); } catch (e) {} };
-window.vpListen = () => {
+window.vpListen = async () => {
   if (!VSR) return vsay("This browser cannot listen. Please open admin in Chrome.", false);
   if (vrec) return vstop();
+  if (!vmic && navigator.mediaDevices) { try { const st = await navigator.mediaDevices.getUserMedia({audio: true}); st.getTracks().forEach(t => t.stop()); vmic = true; } catch (e) { return vsay("The microphone is blocked. Tap the lock icon next to the address, set Microphone to Allow, then try again.", false); } }
   const r = new VSR(); r.lang = $("vlang").value; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; vrec = r;
   $("vlisten").textContent = "Listening... tap to stop"; $("vact").innerHTML = ""; $("vtext").textContent = ""; vsay("", true); let got = "";
   r.onresult = e => { let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; got = t; $("vtext").textContent = "“" + t + "”"; };
@@ -885,7 +889,8 @@ function vfuzzy(q, list, get) {
 }
 const vnum = t => { const m = t.match(/\d+/); return m ? Number(m[0]) : null; };
 const vtitle = s => s.replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
-const vconfirm = (text, fn) => { vsay(text, true); vpend = fn; $("vact").innerHTML = `<button class="btn green" onclick="vyes()">Yes, do it</button><button class="btn ghost" onclick="vno()">Cancel</button>`; };
+const vauto = () => { try { return localStorage.getItem("bf_vauto") === "1"; } catch (e) { return false; } };
+const vconfirm = (text, fn) => { if (vauto()) { vpend = null; $("vact").innerHTML = ""; return fn(); } vsay(text, true); vpend = fn; $("vact").innerHTML = `<button class="btn green" onclick="vyes()">Yes, do it</button><button class="btn ghost" onclick="vno()">Cancel</button>`; };
 window.vyes = () => { const f = vpend; vpend = null; $("vact").innerHTML = ""; if (f) f(); };
 window.vno = () => { vpend = null; $("vact").innerHTML = ""; vsay("Cancelled.", true); };
 function vpick(q, then) {

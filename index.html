@@ -929,15 +929,16 @@ window.vhandle = raw => {
     return vsay("Opened " + (m[1] ? m[1] + " " : "") + m[2] + ".", true);
   }
   if (/\boffers?\b/.test(t) && !/^(?:add|new|create)\s+(?:a\s+|new\s+)?product/.test(t)) return vOffer(t);
-  if (/^(?:add|new|create)\s+(?:a\s+|new\s+)?product|\bname\b/.test(t)) return vProduct(t);
+  if (/^(?:(?:add|new|create)\s+(?:a\s+|new\s+)?)?product\b|\b(?:name|category|price|mrp|barcode|description)\b/.test(t)) return vProduct(t);
+  if (/^(?:stock|quantity)\s+\d+$/.test(t) && $("pname").value.trim()) return vProduct(t);
   if (/\b(?:stock|quantity|pieces|qty)\b/.test(t)) return vStock(t);
   vsay('I did not understand. Try: "add product silver chain price 200", "stock silver chain 10", "offer silver chain price 199" or "show new orders".', false);
 };
 function vProduct(t) {
-  const fresh = /^(?:add|new|create)\s+(?:a\s+|new\s+)?product/.test(t);
+  const fresh = /^(?:(?:add|new|create)\s+(?:a\s+|new\s+)?)?product\b/.test(t);
   if (fresh) resetP();
   show("p");
-  const rest = t.replace(/^(?:add|new|create)\s+(?:a\s+|new\s+)?product\s*/, ""), re = /\b(name|category|price|mrp|stock|quantity|barcode|description)\b/g, ks = [...rest.matchAll(re)], parts = {};
+  const rest = t.replace(/^(?:(?:add|new|create)\s+(?:a\s+|new\s+)?)?product\s*/, ""), re = /\b(name|category|price|mrp|stock|quantity|barcode|description)\b/g, ks = [...rest.matchAll(re)], parts = {};
   const lead = rest.slice(0, ks.length ? ks[0].index : rest.length).trim(); if (lead) parts.name = lead;
   ks.forEach((k, i) => { parts[k[1]] = rest.slice(k.index + k[0].length, i + 1 < ks.length ? ks[i + 1].index : rest.length).trim(); });
   const done = [], bad = [];
@@ -949,9 +950,9 @@ function vProduct(t) {
   [["price", "pprice"], ["mrp", "pmrp"], ["stock", "pqty"], ["quantity", "pqty"]].forEach(([k, id]) => { if (parts[k] !== undefined) { const n = vnum(parts[k]); if (n === null) bad.push(k + " needs a number"); else { $(id).value = n; done.push(k + " " + n); } } });
   if (parts.barcode) { $("pbar").value = parts.barcode.replace(/\s+/g, "").toUpperCase().slice(0, 40); done.push("barcode"); }
   if (parts.description) { $("pdesc").value = parts.description.charAt(0).toUpperCase() + parts.description.slice(1); done.push("description"); }
-  if (!done.length && !bad.length) return vsay('Say it like: "add product silver chain, category anti tarnish silver, price 200".', false);
+  if (!done.length && !bad.length) return vsay('Say it like: "product silver chain, category anti tarnish silver, price 200".', false);
   $("pname").scrollIntoView({block: "center", behavior: "smooth"});
-  vsay((done.length ? "Filled: " + done.join(", ") + ". " : "") + (bad.length ? "Check: " + bad.join("; ") + ". " : "") + "Add a photo if needed, check the boxes, then press Save product.", !bad.length);
+  vsay((done.length ? "Filled: " + done.join(", ") + ". " : "") + (bad.length ? "Check: " + bad.join("; ") + ". " : "") + "Keep speaking to fill more (price, mrp, stock...), or press Save product.", !bad.length);
 }
 function vOffer(t) {
   const rm = /\b(?:remove|delete|stop|cancel)\b/.test(t);

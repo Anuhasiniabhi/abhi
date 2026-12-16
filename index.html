@@ -327,6 +327,7 @@ onAuthStateChanged(auth, user => {
   unsubs.push(onSnapshot(collection(db, "products"), s => {
     products = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     drawProducts(); drawOffers(); drawInv(); fillCats();
+    backfillCodes();
   }, err));
   unsubs.push(onSnapshot(collection(db, "categories"), s => {
     categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder);
@@ -478,10 +479,22 @@ window.saveProduct = async () => {
   if (imgP) data.image = imgP;
   try {
     if (editP_) await updateDoc(doc(db, "products", editP_), data);
-    else await addDoc(collection(db, "products"), {...data, image: imgP || "", stock: true, createdAt: serverTimestamp()});
+    else await addDoc(collection(db, "products"), {...data, scode: products.reduce((a, p) => Math.max(a, Number.isInteger(p.scode) ? p.scode : 0), 0) + 1, image: imgP || "", stock: true, createdAt: serverTimestamp()});
     resetP(); note("pmsg", "Saved.", true);
   } catch (e) { note("pmsg", "Save failed. Check that you are logged in and the picture is not too big."); }
 };
+const SCA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const scOrder = n => { let r = "", k = n - 1; for (let i = 0; i < 3; i++) { r = SCA[k % 32] + r; k = Math.floor(k / 32); } return "SK" + r; };
+let codeBusy = false;
+async function backfillCodes() {
+  if (codeBusy) return; const miss = products.filter(p => !Number.isInteger(p.scode)); if (!miss.length) return;
+  codeBusy = true;
+  try {
+    let m = products.reduce((a, p) => Math.max(a, Number.isInteger(p.scode) ? p.scode : 0), 0);
+    miss.sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+    for (const p of miss) { m++; await updateDoc(doc(db, "products", p.id), {scode: m}); }
+  } catch (e) {} codeBusy = false;
+}
 window.editP = id => {
   const p = products.find(x => x.id === id); if (!p) return;
   editP_ = id; imgP = "";
@@ -504,7 +517,7 @@ function drawProducts() {
   $("plist").innerHTML = products.length ? products.map(p => `
     <div class="item">
       <div class="th">${p.image ? `<img src="${esc(p.image)}" alt="">` : esc((p.name || "?").charAt(0).toUpperCase())}</div>
-      <div class="t"><b>${esc(p.name)}</b><small>${esc(p.cat)} · ₹${esc(p.price)} · ${Number.isFinite(p.qty) ? "Stock " + p.qty : "Stock not counted"} · ${p.barcode ? "Code " + esc(p.barcode) : "No barcode"}</small><br>
+      <div class="t"><b>${esc(p.name)}</b><small>${esc(p.cat)} · ₹${esc(p.price)} · ${Number.isFinite(p.qty) ? "Stock " + p.qty : "Stock not counted"} · ${Number.isInteger(p.scode) ? "Order code " + esc(scOrder(p.scode)) + " · " : ""}${p.barcode ? "Scan code " + esc(p.barcode) : "No barcode"}</small><br>
         <span class="pill ${p.stock === false ? "out" : "in"}">${p.stock === false ? "Out of stock" : "In stock"}</span></div>
       <div class="acts">
         <button class="btn sm green" onclick="toggleStock('${p.id}')">${p.stock === false ? "Mark in" : "Mark out"}</button>

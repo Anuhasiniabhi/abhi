@@ -91,6 +91,9 @@ a{color:var(--primary)}
 .pkcard.bad{border-color:var(--danger);background:#fde8e6}
 .pkdone{background:#e9f7ee;border:2px solid var(--ok);color:var(--ok);font-weight:800;border-radius:12px;padding:12px;margin:8px 0;text-align:center}
 .scanbox{border:2px dashed var(--primary)}
+.opop{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:120;width:min(92vw,420px);display:flex;flex-direction:column;gap:8px}
+.opop .oc2{background:#fff3d6;border:3px solid var(--primary);border-radius:14px;padding:12px;box-shadow:0 8px 30px #0006;animation:opin .3s}
+@keyframes opin{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
 .vbtn{position:fixed;right:14px;bottom:16px;z-index:90;width:52px;height:52px;border-radius:50%;border:0;background:var(--primary);box-shadow:0 4px 16px #0006;display:grid;place-items:center;cursor:pointer}
 .vp{position:fixed;right:6px;bottom:90px;z-index:90;width:150px;max-height:66vh;overflow-y:auto;background:#fff;border:2px solid var(--primary);border-radius:12px;padding:8px;box-shadow:0 4px 16px #0005;font-size:14px;line-height:1.35}
 .vp[hidden]{display:none}.vph{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.vph select{width:100%;margin:0;padding:6px;font-size:15px}.vp .btn{padding:10px 6px;font-size:15px;width:100%;margin:3px 0}.vp .row{flex-direction:column;gap:3px}.vp summary{font-size:13px;cursor:pointer}.vp .hint{font-size:12px}.vp label{font-size:13px!important;align-items:flex-start!important}
@@ -122,6 +125,7 @@ a{color:var(--primary)}
   </div>
 </div>
 
+<div id="opop" class="opop"></div>
 <div id="appView" hidden>
   <button id="vbtn" class="vbtn" onclick="vpToggle()" aria-label="Voice assistant"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <div id="vp" class="vp" hidden>
@@ -296,6 +300,7 @@ const auth = getAuth(app);
 const db = initializeFirestore(app, {experimentalAutoDetectLongPolling: true});
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ordersSeen = false;
 let products = [], categories = [], banners = [], ordersAll = [], accounts = [], reviews = [];
 let editP_ = null, editC_ = null, editB_ = null;
 let imgP = "", imgC = "", imgB = "";
@@ -330,7 +335,9 @@ onAuthStateChanged(auth, user => {
     banners = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder);
     drawBanners();
   }, () => note("bmsg", "Cannot read banners. Update the Firestore rules (see the setup note), then refresh.")));
-  unsubs.push(onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), s => { ordersAll = s.docs.map(d => ({id: d.id, ...d.data()})); drawOrders(); drawCustomers(); }, err));
+  unsubs.push(onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), s => { ordersAll = s.docs.map(d => ({id: d.id, ...d.data()})); drawOrders(); drawCustomers();
+    if (ordersSeen) s.docChanges().forEach(c => { if (c.type === "added" && !c.doc.metadata.hasPendingWrites) newOrderPop({id: c.doc.id, ...c.doc.data()}); });
+    ordersSeen = true; }, err));
   unsubs.push(onSnapshot(collection(db, "reviews"), s => {
     reviews = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.createdAt?.seconds || 0) - (x.createdAt?.seconds || 0));
     drawReviews();
@@ -974,6 +981,16 @@ function vStock(t) {
   vpick(name, p => { const now = Number.isFinite(p.qty) ? p.qty : 0, to = add ? now + n : n; vconfirm(add ? `Add ${n} to ${p.name}? Stock goes from ${now} to ${to}.` : `Set the stock of ${p.name} to ${n}? (now ${Number.isFinite(p.qty) ? p.qty : "not counted"})`, () => { putQty(p.id, to); vsay(`Stock of ${p.name} is now ${to}.`, true); }); });
 }
 
+/* ---------- new order popup ---------- */
+function newOrderPop(o) {
+  beep(true); setTimeout(() => beep(true), 250);
+  const n = (o.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0), d = document.createElement("div"); d.className = "oc2";
+  d.innerHTML = `<b style="font-size:17px">New order! ₹${esc(o.total)}</b><div style="margin:4px 0">${esc(o.name || "Customer")} · ${esc(String(o.phone || "").slice(-10))}<br>${n} item${n === 1 ? "" : "s"} · ${o.mode === "online" ? "Paid online" : "Cash on delivery"}</div><div class="row"><button class="btn sm green" data-v>View order</button><button class="btn sm ghost" data-x>Close</button></div>`;
+  d.querySelector("[data-x]").onclick = () => d.remove();
+  d.querySelector("[data-v]").onclick = () => { d.remove(); show("o"); setOrdF("new"); };
+  $("opop").prepend(d);
+  try { const t = document.title; document.title = "(New order) " + t.replace(/^\(New order\) /, ""); setTimeout(() => document.title = t, 15000); } catch (e) {}
+}
 /* ---------- orders ---------- */
 const STATUSES = ["new", "payment pending", "paid", "packed", "shipped", "delivered", "cancelled", "payment cancelled"];
 window.setStatus = async (id, v) => { try { await updateDoc(doc(db, "orders", id), {status: v}); } catch (e) { return alert("Could not update: " + (e.code || e.message)); } const o = ordersAll.find(x => x.id === id); if (o) await applyStock(o, v); };

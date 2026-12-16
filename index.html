@@ -200,7 +200,7 @@ a{color:var(--primary)}
         <div class="row"><button class="btn green" onclick="saveCat()">Save category</button><button class="btn ghost" onclick="resetC()">Clear</button></div>
         <div class="msg" id="cmsg"></div>
       </div>
-      <div class="box"><h2>Add my shop categories</h2><p class="hint">One tap adds the full list: Anti Tarnish Gold, Anti Tarnish Silver, Imitation (Covering) with its 8 sub-categories, Toys, Studs, Jhumka, Bangles, Birthday Items, Gift Items, Return Gifts, plus Ear Cuffs inside Studs, Kadas / Chains / Studs / Arm Cuffs / Hip Chains inside Anti Tarnish Gold, and Chains inside Anti Tarnish Silver. Adding never deletes or duplicates. "Delete all other categories" removes any category that is not on this list (your products are not deleted).</p><button class="btn green" onclick="seedCats()">Add all my categories</button> <button class="btn red" onclick="cleanCats()">Delete all other categories</button><div class="msg" id="smsg"></div></div>
+      <div class="box"><h2>Add my shop categories</h2><p class="hint">One tap adds the full list: Anti Tarnish Gold, Anti Tarnish Silver, Imitation (Covering) with its 8 sub-categories, Toys, Studs, Jhumka, Bangles, Birthday Decor, Gift Corner, Return Gifts, plus Ear Cuffs inside Studs, Kadas / Chains / Studs / Arm Cuffs / Hip Chains inside Anti Tarnish Gold, and Chains inside Anti Tarnish Silver. Adding never deletes or duplicates. "Delete all other categories" removes any category that is not on this list (your products are not deleted).</p><button class="btn green" onclick="seedCats()">Add all my categories</button> <button class="btn red" onclick="cleanCats()">Delete all other categories</button><div class="msg" id="smsg"></div></div>
       <div class="box"><h2>Your categories</h2><div id="clist"></div></div>
     </div>
 
@@ -332,6 +332,7 @@ onAuthStateChanged(auth, user => {
   }, err));
   unsubs.push(onSnapshot(collection(db, "categories"), s => {
     categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder);
+    renameOld();
     drawCats(); fillCats();
   }, () => note("cmsg", "Cannot read categories. Update the Firestore rules (see the setup note), then refresh.")));
   unsubs.push(onSnapshot(collection(db, "banners"), s => {
@@ -482,6 +483,13 @@ window.saveProduct = async () => {
 const SCA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const hasSc = p => typeof p.scode === "string" && /^SK[2-9A-HJ-KM-NP-Z]{6}$/.test(p.scode);
 function newScode() { const used = new Set(products.map(p => p.scode)); let c; do { const a = new Uint8Array(6); crypto.getRandomValues(a); c = "SK" + [...a].map(v => SCA[v % 32]).join(""); } while (used.has(c)); return c; }
+const RENAME = {"Birthday Items": "Birthday Decor", "Gift Items": "Gift Corner"};
+let renBusy = false;
+async function renameOld() {
+  if (renBusy) return; const l = categories.filter(c => RENAME[c.name] && (!c.label || c.label === c.name)); if (!l.length) return;
+  renBusy = true;
+  try { for (const c of l) { await updateDoc(doc(db, "categories", c.id), {label: RENAME[c.name]}); c.label = RENAME[c.name]; } } catch (e) {} renBusy = false;
+}
 let codeBusy = false;
 async function backfillCodes() {
   if (codeBusy) return; const miss = products.filter(p => !hasSc(p)); if (!miss.length) return;
@@ -592,7 +600,7 @@ function drawCats() {
       </div>
     </div>`).join("") : `<div class="empty">No categories yet. Add one above.</div>`;
 }
-const SEED_TOPS = ["Anti Tarnish Gold", "Anti Tarnish Silver", "Imitation (Covering)", "Toys", "Studs", "Jhumka", "Bangles", "Birthday Items", "Gift Items", "Return Gifts"];
+const SEED_TOPS = ["Anti Tarnish Gold", "Anti Tarnish Silver", "Imitation (Covering)", "Toys", "Studs", "Jhumka", "Bangles", "Birthday Decor", "Gift Corner", "Return Gifts"];
 const SEED_SUBS = ["Short Chain", "Medium Chain", "Long Chain", "Stud", "Jhumka", "Bangles", "Bracelet", "Necklace"];
 const SEED_STUDS = ["Ear Cuffs"];
 const SEED_GOLD = ["Kadas", "Chains", "Studs", "Arm Cuffs", "Hip Chains"];

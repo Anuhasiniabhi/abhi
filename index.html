@@ -337,6 +337,7 @@ onAuthStateChanged(auth, user => {
   }, () => note("bmsg", "Cannot read banners. Update the Firestore rules (see the setup note), then refresh.")));
   unsubs.push(onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), s => { ordersAll = s.docs.map(d => ({id: d.id, ...d.data()})); drawOrders(); drawCustomers();
     if (ordersSeen) s.docChanges().forEach(c => { if (c.type === "added" && !c.doc.metadata.hasPendingWrites) newOrderPop({id: c.doc.id, ...c.doc.data()}); });
+    if (!ordersSeen) { try { const oid = new URLSearchParams(location.search).get("order"); if (oid) { const od = ordersAll.find(x => x.id === oid); show("o"); setOrdF("all"); $("oq").value = od ? ocode(od.id) : oid.slice(0, 6).toUpperCase(); drawOrders(); if (!od) note("omsg", "That order was not found yet."); } } catch (e) {} }
     ordersSeen = true; }, err));
   unsubs.push(onSnapshot(collection(db, "reviews"), s => {
     reviews = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.createdAt?.seconds || 0) - (x.createdAt?.seconds || 0));

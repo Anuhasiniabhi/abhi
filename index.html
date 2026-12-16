@@ -495,6 +495,7 @@ async function tidyCats() {
   if (tidyBusy || !prodsLoaded || !categories.length) return; tidyBusy = true;
   try {
     if (!categories.some(c => c.name === "Antique Jewelries")) await addDoc(collection(db, "categories"), {name: "Antique Jewelries", label: "Antique Jewelries", parent: "", image: "", order: 999, createdAt: serverTimestamp()});
+    if (!categories.some(c => c.name === "Antique Jewelries - Antique Bangles")) await addDoc(collection(db, "categories"), {name: "Antique Jewelries - Antique Bangles", label: "Antique Bangles", parent: "Antique Jewelries", image: "", order: 999, createdAt: serverTimestamp()});
     const nk = categories.filter(c => c.name === "Necklace" && !c.parent);
     for (const c of nk) if (!products.some(p => p.cat === "Necklace")) await deleteDoc(doc(db, "categories", c.id));
   } catch (e) {}

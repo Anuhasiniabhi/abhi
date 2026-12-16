@@ -172,7 +172,7 @@ a{color:var(--primary)}
         <label class="f" for="pprice">Selling price (₹)</label><input id="pprice" type="number" inputmode="numeric">
         <label class="f" for="pmrp">MRP (₹) – optional, shows the discount</label><input id="pmrp" type="number" inputmode="numeric">
         <label class="f" for="pdesc">Description (optional)</label><textarea id="pdesc" rows="4" maxlength="600" placeholder="Material, size, colour, how to wear or care for it"></textarea>
-        <label class="f" for="pphoto">Photo</label><input id="pphoto" type="file" accept="image/*">
+        <label class="f" for="pphoto">Photo (best size: square, 1000 × 1000 pixels)</label><input id="pphoto" type="file" accept="image/*">
         <div id="pPrevBox" class="pgrid" style="display:none"><img id="pPrev" class="preview pr" alt=""><div class="hint" style="margin:4px 0 0">This is how it shows in the shop: exactly what you put inside the square.</div><button type="button" class="ebtn" id="pEdit" onclick="reCrop('P')">Adjust photo (move / zoom)</button></div>
         <div class="row"><button class="btn green" onclick="saveProduct()">Save product</button><button class="btn ghost" onclick="resetP()">Clear</button></div>
         <div class="msg" id="pmsg"></div>

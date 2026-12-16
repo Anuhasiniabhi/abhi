@@ -466,7 +466,8 @@ window.saveProduct = async () => {
   if (name.length < 2 || name.length > 80) return note("pmsg", "Product name must be 2 to 80 characters.");
   if (!Number.isInteger(price) || price < 1 || price > 1000000) return note("pmsg", "Selling price must be a whole number from 1 to 10,00,000.");
   if (mrp && (!Number.isInteger(mrp) || mrp < price || mrp > 1000000)) return note("pmsg", "MRP must be a whole number and not less than the selling price. Leave it empty for no discount.");
-  const bc = $("pbar").value.trim();
+  let bc = $("pbar").value.trim();
+  if (!bc) { bc = nextCode(); $("pbar").value = bc; }
   if (bc && !/^[\x20-\x7e]{1,40}$/.test(bc)) return note("pmsg", "The barcode can only have letters, numbers and normal symbols (up to 40).");
   const dup = bc && products.find(p => p.id !== editP_ && (p.barcode || "").toLowerCase() === bc.toLowerCase());
   if (dup) return note("pmsg", "This barcode is already used by: " + dup.name);

@@ -328,11 +328,11 @@ onAuthStateChanged(auth, user => {
   unsubs.push(onSnapshot(collection(db, "products"), s => {
     products = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     drawProducts(); drawOffers(); drawInv(); fillCats();
-    backfillCodes();
+    backfillCodes(); prodsLoaded = true; tidyCats();
   }, err));
   unsubs.push(onSnapshot(collection(db, "categories"), s => {
     categories = s.docs.map(d => ({id: d.id, ...d.data()})).sort(byOrder);
-    renameOld();
+    renameOld(); tidyCats();
     drawCats(); fillCats();
   }, () => note("cmsg", "Cannot read categories. Update the Firestore rules (see the setup note), then refresh.")));
   unsubs.push(onSnapshot(collection(db, "banners"), s => {
@@ -489,6 +489,16 @@ async function renameOld() {
   if (renBusy) return; const l = categories.filter(c => RENAME[c.name] && (!c.label || c.label === c.name)); if (!l.length) return;
   renBusy = true;
   try { for (const c of l) { await updateDoc(doc(db, "categories", c.id), {label: RENAME[c.name]}); c.label = RENAME[c.name]; } } catch (e) {} renBusy = false;
+}
+let prodsLoaded = false, tidyBusy = false;
+async function tidyCats() {
+  if (tidyBusy || !prodsLoaded || !categories.length) return; tidyBusy = true;
+  try {
+    if (!categories.some(c => c.name === "Antique Jewelries")) await addDoc(collection(db, "categories"), {name: "Antique Jewelries", label: "Antique Jewelries", parent: "", image: "", order: 999, createdAt: serverTimestamp()});
+    const nk = categories.filter(c => c.name === "Necklace" && !c.parent);
+    for (const c of nk) if (!products.some(p => p.cat === "Necklace")) await deleteDoc(doc(db, "categories", c.id));
+  } catch (e) {}
+  tidyBusy = false;
 }
 let codeBusy = false;
 async function backfillCodes() {

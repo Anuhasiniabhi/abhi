@@ -383,7 +383,7 @@ const CROP = {P: {ar: 1, w: 1000, q: .9}, C: {ar: 4 / 3, w: 1000, q: .88}, B: {a
 function smallJpeg(cv, q) { let d = cv.toDataURL("image/jpeg", q); while (d.length > 620000 && q > .5) { q -= .06; d = cv.toDataURL("image/jpeg", q); } return d; }
 let cz = null;
 function cLayout() {
-  const f = $("cframe"), W = f.clientWidth, H = Math.round(W / cz.ar); f.style.height = H + "px"; cz.W = W; cz.H = H;
+  const f = $("cframe"); f.style.width = "100%"; const W = Math.min(f.clientWidth, Math.round(250 * cz.ar)), H = Math.round(W / cz.ar); f.style.width = W + "px"; f.style.height = H + "px"; cz.W = W; cz.H = H;
   cz.min = Math.min(W / cz.img.naturalWidth, H / cz.img.naturalHeight); cz.max = Math.max(cz.min * 5, Math.max(W / cz.img.naturalWidth, H / cz.img.naturalHeight) * 3);
 }
 function cApply() {

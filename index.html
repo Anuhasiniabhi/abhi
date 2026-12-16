@@ -63,7 +63,8 @@ input:disabled{background:var(--soft);color:var(--muted)}
 .empty{color:var(--muted);padding:14px 0;text-align:center}
 .preview{display:none;margin-top:10px;border-radius:10px;border:1px solid var(--line);max-width:100%}
 .preview.sq{width:110px;height:110px;border-radius:50%;object-fit:cover}
-.preview.pr{width:120px;height:120px;object-fit:cover}
+.preview.pr{width:170px;height:170px;object-fit:contain;background:#fffdf8;border:1px solid #b88a44;border-radius:12px;padding:4px;display:block}
+.pgrid{margin-top:8px}
 .preview.bn{width:100%;aspect-ratio:2/1;object-fit:cover}
 a{color:var(--primary)}
 .ord .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -172,7 +173,7 @@ a{color:var(--primary)}
         <label class="f" for="pmrp">MRP (₹) – optional, shows the discount</label><input id="pmrp" type="number" inputmode="numeric">
         <label class="f" for="pdesc">Description (optional)</label><textarea id="pdesc" rows="4" maxlength="600" placeholder="Material, size, colour, how to wear or care for it"></textarea>
         <label class="f" for="pphoto">Photo</label><input id="pphoto" type="file" accept="image/*">
-        <img id="pPrev" class="preview pr" alt=""><button type="button" class="ebtn" id="pEdit" onclick="reCrop('P')">Edit photo (move / zoom / crop)</button>
+        <div id="pPrevBox" class="pgrid" style="display:none"><img id="pPrev" class="preview pr" alt=""><div class="hint" style="margin:4px 0 0">This is how it shows in the shop grid. The whole photo is kept, nothing is cut.</div></div>
         <div class="row"><button class="btn green" onclick="saveProduct()">Save product</button><button class="btn ghost" onclick="resetP()">Clear</button></div>
         <div class="msg" id="pmsg"></div>
       </div>
@@ -375,7 +376,7 @@ function photo(file, w, h, quality, done) {
   img.onerror = () => done("");
   img.src = URL.createObjectURL(file);
 }
-const showPrev = (id, src) => { $(id).src = src; $(id).style.display = src ? "block" : "none"; const e = $(id.replace("Prev", "Edit")); if (e) e.style.display = src ? "inline-block" : "none"; };
+const showPrev = (id, src) => { $(id).src = src; $(id).style.display = src ? "block" : "none"; const bx = $(id + "Box"); if (bx) bx.style.display = src ? "block" : "none"; const e = $(id.replace("Prev", "Edit")); if (e) e.style.display = src ? "inline-block" : "none"; };
 /* ---------- crop tool (drag + zoom inside a frame, like a WhatsApp profile photo) ---------- */
 const CROP = {P: {ar: 1, w: 1000, q: .9}, C: {ar: 4 / 3, w: 1000, q: .88}, B: {ar: 16 / 9, w: 1600, q: .86}};
 // keep each picture well under the 1 MB database limit without making it blurry
@@ -433,7 +434,13 @@ $("corig").onclick = () => { // whole picture, original shape, no frame
   addEventListener("resize", () => { if (cz) { cLayout(); cz.s = Math.max(cz.min, Math.min(cz.max, cz.s)); cApply(); } });
 })();
 const setImg = {P: d => { imgP = d; showPrev("pPrev", d); }, C: d => { imgC = d; showPrev("cPrev", d); }, B: d => { imgB = d; showPrev("bPrev", d); }};
-function pickPhoto(input, kind) { const f = input.files[0]; if (!f) return; const u = URL.createObjectURL(f); openCrop(u, kind, setImg[kind]); }
+function pickPhoto(input, kind) {
+  const f = input.files[0]; if (!f) return; const u = URL.createObjectURL(f);
+  if (kind !== "P") return openCrop(u, kind, setImg[kind]);
+  const im = new Image();
+  im.onload = () => { const r = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); setImg.P(smallJpeg(c, .9)); };
+  im.onerror = () => alert("That photo could not be opened. Try another."); im.src = u;
+}
 window.reCrop = kind => { const src = $({P: "pPrev", C: "cPrev", B: "bPrev"}[kind]).src; if (!src) return alert("Choose a photo first."); openCrop(src, kind, setImg[kind]); };
 $("pphoto").onchange = e => pickPhoto(e.target, "P");
 $("cphoto").onchange = e => pickPhoto(e.target, "C");

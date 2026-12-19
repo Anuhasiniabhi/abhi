@@ -234,7 +234,7 @@ a{color:var(--primary)}
     </div>
 
     <!-- ORDERS -->
-    <div id="rView" hidden><div class="box"><h2>Customer reviews</h2><div class="hint">Remove any review that is rude or not true.</div><div id="rlist"></div></div></div>
+    <div id="rView" hidden><div class="box"><h2>Customer reviews</h2><div class="hint">Remove any review that is rude or not true.</div><div id="rlist"></div></div><div class="box"><h2>Stock requests</h2><div class="hint">Customers who asked to be told when a sold-out product is back. Message them on WhatsApp, then delete the request.</div><div id="nlist"></div></div></div>
     <div id="iView" hidden>
       <div class="box"><h2>Inventory</h2>
         <div class="hint">How many of each product you have. When you pack an order, the count goes down by itself. If you cancel a packed order, it goes back up. Customers see "Only 3 left" when 5 or fewer remain, and "Sold out" at 0.</div>
@@ -345,6 +345,10 @@ onAuthStateChanged(auth, user => {
     if (ordersSeen) s.docChanges().forEach(c => { if (c.type === "added" && !c.doc.metadata.hasPendingWrites) newOrderPop({id: c.doc.id, ...c.doc.data()}); });
     if (!ordersSeen) { try { const oid = new URLSearchParams(location.search).get("order"); if (oid) { const od = ordersAll.find(x => x.id === oid); show("o"); setOrdF("all"); $("oq").value = od ? ocode(od.id) : oid.slice(0, 6).toUpperCase(); drawOrders(); if (!od) note("omsg", "That order was not found yet."); } } catch (e) {} }
     ordersSeen = true; }, err));
+  unsubs.push(onSnapshot(collection(db, "notify"), s => {
+    notifs = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.createdAt?.seconds || 0) - (x.createdAt?.seconds || 0));
+    $("nlist").innerHTML = notifs.length ? notifs.map(n => `<div class="item"><div class="t"><b>${esc(n.productName || "Product")}</b><small> · ${esc(n.name || "Customer")}</small><br><a href="https://wa.me/91${esc(n.phone || "")}" target="_blank" rel="noopener">${esc(n.phone || "")}</a> <small>${esc(n.email || "")}</small></div><div class="acts"><button class="btn sm red" onclick="delNotify('${esc(n.id)}')">Delete</button></div></div>`).join("") : `<div class="empty">No requests yet.</div>`;
+  }, () => { $("nlist").innerHTML = `<div class="empty">Cannot read requests. Add the Firestore rule for notify, then refresh.</div>`; }));
   unsubs.push(onSnapshot(collection(db, "reviews"), s => {
     reviews = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.createdAt?.seconds || 0) - (x.createdAt?.seconds || 0));
     drawReviews();
@@ -521,11 +525,13 @@ window.editP = id => {
 };
 window.toggleStock = async id => { const p = products.find(x => x.id === id); await updateDoc(doc(db, "products", id), {stock: p.stock === false}); };
 window.delP = async id => { if (!confirm("Delete this product?")) return; try { await deleteDoc(doc(db, "products", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+let notifs = [];
+window.delNotify = async id => { if (!confirm("Delete this request?")) return; try { await deleteDoc(doc(db, "notify", id)); } catch (e) { alert("Could not delete."); } };
 function drawReviews() {
   const nm = id => products.find(p => p.id === id)?.name || "(deleted product)";
   $("rlist").innerHTML = reviews.length ? reviews.map(r => `
     <div class="item">
-      <div class="t"><b>${esc(nm(r.productId))}</b><small>${"★".repeat(Number(r.rating) || 0)}${"☆".repeat(5 - (Number(r.rating) || 0))} · ${esc(r.name || "Customer")}</small><br>${r.text ? esc(r.text) : "<small>(no comment)</small>"}</div>
+      <div class="t"><b>${esc(nm(r.productId))}</b><small>${"★".repeat(Number(r.rating) || 0)}${"☆".repeat(5 - (Number(r.rating) || 0))} · ${esc(r.name || "Customer")}</small><br>${r.text ? esc(r.text) : "<small>(no comment)</small>"}${typeof r.photo === "string" && r.photo.startsWith("data:image/") ? `<br><img src="${r.photo}" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:6px;margin-top:6px">` : ""}</div>
       <div class="acts"><button class="btn sm red" onclick="delReview('${esc(r.id)}')">Delete</button></div>
     </div>`).join("") : `<div class="empty">No reviews yet.</div>`;
 }

@@ -178,6 +178,9 @@ a{color:var(--primary)}
         <div class="hint">Leave empty if the product has only one colour. Customers pick one colour before ordering.</div>
         <label class="f" for="pphoto">Photo (best size: square, 1000 × 1000 pixels)</label><input id="pphoto" type="file" accept="image/*">
         <div id="pPrevBox" class="pgrid" style="display:none"><img id="pPrev" class="preview pr" alt=""><div class="hint" style="margin:4px 0 0">This is how it shows in the shop: exactly what you put inside the square.</div><button type="button" class="ebtn" id="pEdit" onclick="reCrop('P')">Crop photo</button></div>
+        <label class="f" for="pmore">More photos (optional, up to 5) - choose several at once</label><input id="pmore" type="file" accept="image/*" multiple>
+        <div id="pmoreList" class="pgrid"></div>
+        <div id="pcmap"></div>
         <div class="row"><button class="btn green" onclick="saveProduct()">Save product</button><button class="btn ghost" onclick="resetP()">Clear</button></div>
         <div class="msg" id="pmsg"></div>
       </div>
@@ -286,7 +289,7 @@ a{color:var(--primary)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, doc, serverTimestamp, query, orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== PASTE THE SAME FIREBASE CONFIG AS index.html ===== */
 const firebaseConfig = {
@@ -468,8 +471,36 @@ function fillCats() {
 }
 
 /* ---------- products ---------- */
+/* ---------- more photos + colour photos ---------- */
+let moreImgs = [], cmapSel = {};
+const colorNames = () => [...new Set(($("pcolors").value || "").split(/[,;\n]/).map(x => x.trim().replace(/\s+/g, " ").slice(0, 24)).filter(Boolean))].slice(0, 12).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+function renderMore() {
+  $("pmoreList").innerHTML = moreImgs.map((d, i) => `<div style="display:inline-block;margin:4px;text-align:center"><img src="${d}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;display:block"><div class="hint" style="margin:2px 0">Photo ${i + 2}</div><button type="button" class="ebtn" onclick="delMore(${i})">Remove</button></div>`).join("");
+  renderCmap();
+}
+function renderCmap() {
+  const cs = colorNames(), n = moreImgs.length;
+  if (!cs.length || !n) { $("pcmap").innerHTML = cs.length ? `<div class="hint">Add more photos above to link a photo to each colour.</div>` : ""; return; }
+  $("pcmap").innerHTML = `<label class="f">Which photo shows for each colour?</label>` + cs.map(c => { const v = Math.min(cmapSel[c] || 0, n); return `<div class="row" style="align-items:center;margin:4px 0"><b style="min-width:90px">${esc(c)}</b><select data-cm="${esc(c)}" onchange="cmapSel[this.dataset.cm]=Number(this.value)"><option value="0"${v === 0 ? " selected" : ""}>Main photo</option>${moreImgs.map((d, i) => `<option value="${i + 1}"${v === i + 1 ? " selected" : ""}>Photo ${i + 2}</option>`).join("")}</select></div>`; }).join("");
+}
+window.cmapSel = cmapSel;
+window.delMore = i => { moreImgs.splice(i, 1); for (const k in cmapSel) { if (cmapSel[k] === i + 1) cmapSel[k] = 0; else if (cmapSel[k] > i + 1) cmapSel[k]--; } renderMore(); };
+$("pcolors").addEventListener("input", renderCmap);
+$("pmore").onchange = async e => {
+  const files = [...e.target.files].slice(0, 5 - moreImgs.length); e.target.value = "";
+  for (const f of files) {
+    try {
+      const u = URL.createObjectURL(f), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+      const r = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); addWatermark(c);
+      let q = .85, d = c.toDataURL("image/jpeg", q); while (d.length > 160000 && q > .5) { q -= .07; d = c.toDataURL("image/jpeg", q); }
+      moreImgs.push(d); URL.revokeObjectURL(u);
+    } catch (x) { alert("One photo could not be opened."); }
+  }
+  renderMore();
+};
 window.resetP = () => {
-  editP_ = null; imgP = "";
+  editP_ = null; imgP = ""; moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; renderMore();
   ["pname", "pbar", "pqty", "pcat", "pprice", "pmrp", "pdesc", "pcolors", "pphoto"].forEach(i => $(i).value = "");
   showPrev("pPrev", ""); $("pTitle").textContent = "Add product"; note("pmsg", "");
 };
@@ -487,12 +518,16 @@ window.saveProduct = async () => {
   if (pq !== null && (!Number.isInteger(pq) || pq < 0 || pq > 100000)) return note("pmsg", "Stock quantity must be a whole number, 0 or more.");
   const data = {name, barcode: bc, cat: $("pcat").value.trim() || "General", price, mrp, desc: ($("pdesc").value || "").trim().slice(0, 600), colors: [...new Set(($("pcolors").value || "").split(/[,;\n]/).map(x => x.trim().replace(/\s+/g, " ").slice(0, 24)).filter(Boolean))].slice(0, 12).map(x => x.charAt(0).toUpperCase() + x.slice(1))};
   if (pq !== null) { data.qty = pq; data.stock = pq > 0; }
+  if (moreImgs.join("").length > 850000) return note("pmsg", "The extra photos are too big together. Remove one or two.");
+  data.gn = moreImgs.length; data.cmap = {}; colorNames().forEach(c => { const v = Math.min(cmapSel[c] || 0, moreImgs.length); if (v > 0) data.cmap[c] = v; });
   if (imgP) data.image = imgP;
   try {
+    let pid = editP_;
     if (editP_) await updateDoc(doc(db, "products", editP_), data);
-    else await addDoc(collection(db, "products"), {...data, scode: newScode(), image: imgP || "", stock: true, createdAt: serverTimestamp()});
+    else pid = (await addDoc(collection(db, "products"), {...data, scode: newScode(), image: imgP || "", stock: true, createdAt: serverTimestamp()})).id;
+    if (moreImgs.length) await setDoc(doc(db, "pimgs", pid), {imgs: moreImgs}); else if (editP_) { try { await deleteDoc(doc(db, "pimgs", pid)); } catch (e3) {} }
     resetP(); note("pmsg", "Saved.", true);
-  } catch (e) { note("pmsg", "Save failed. Check that you are logged in and the picture is not too big."); }
+  } catch (e) { note("pmsg", "Save failed. " + (e.code === "permission-denied" ? "The Firestore rules need the new photos rule (ask Claude for it)." : "Check that you are logged in and the pictures are not too big.")); }
 };
 const SCA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const hasSc = p => typeof p.scode === "string" && /^SK[2-9A-HJ-KM-NP-Z]{6}$/.test(p.scode);
@@ -513,6 +548,12 @@ async function tidyCats() {
     let gb = categories.find(c => /^glass bangles?$/i.test(c.label || c.name));
     if (!gb) { await addDoc(collection(db, "categories"), {name: "Glass Bangle", label: "Glass Bangle", parent: "", image: "", order: 999, createdAt: serverTimestamp()}); gb = {name: "Glass Bangle"}; }
     if (gb) for (const n of ["Plain", "Raindrop"]) { const full = gb.name + " - " + n; if (!categories.some(c => c.name === full)) await addDoc(collection(db, "categories"), {name: full, label: n, parent: gb.name, image: "", order: 999, createdAt: serverTimestamp()}); }
+    for (const c of categories.filter(c => /^nec+l?a?ce?$/i.test((c.name || "").trim()) && c.name.trim().toLowerCase() === "neclace")) {
+      const good = categories.find(x => x.name === "Necklace");
+      for (const pr of products.filter(pr => pr.cat === c.name)) { await updateDoc(doc(db, "products", pr.id), {cat: "Necklace"}); pr.cat = "Necklace"; }
+      if (good) await deleteDoc(doc(db, "categories", c.id)); else await updateDoc(doc(db, "categories", c.id), {name: "Necklace", label: "Necklace"});
+    }
+    for (const c of categories.filter(c => (c.label || "").trim().toLowerCase() === "neclace" && c.name.trim().toLowerCase() !== "neclace")) { await updateDoc(doc(db, "categories", c.id), {label: "Necklace"}); c.label = "Necklace"; }
     const nk = categories.filter(c => c.name === "Necklace" && !c.parent);
     for (const c of nk) if (!products.some(p => p.cat === "Necklace")) await deleteDoc(doc(db, "categories", c.id));
   } catch (e) {}
@@ -529,10 +570,12 @@ window.editP = id => {
   editP_ = id; imgP = "";
   $("pname").value = p.name; $("pbar").value = p.barcode || ""; $("pqty").value = Number.isFinite(p.qty) ? p.qty : ""; $("pcat").value = p.cat || ""; $("pprice").value = p.price; $("pmrp").value = p.mrp || ""; $("pdesc").value = p.desc || ""; $("pcolors").value = Array.isArray(p.colors) ? p.colors.join(", ") : ""; $("pphoto").value = "";
   $("pTitle").textContent = "Edit product"; showPrev("pPrev", p.image || ""); note("pmsg", "");
+  moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; Object.assign(cmapSel, p.cmap || {}); renderMore();
+  if (p.gn > 0) getDoc(doc(db, "pimgs", id)).then(d => { if (editP_ === id && d.exists()) { moreImgs = d.data().imgs || []; renderMore(); } }).catch(() => {});
   scrollTo({top: 0, behavior: "smooth"});
 };
 window.toggleStock = async id => { const p = products.find(x => x.id === id); await updateDoc(doc(db, "products", id), {stock: p.stock === false}); };
-window.delP = async id => { if (!confirm("Delete this product?")) return; try { await deleteDoc(doc(db, "products", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+window.delP = async id => { if (!confirm("Delete this product?")) return; try { await deleteDoc(doc(db, "products", id)); try { await deleteDoc(doc(db, "pimgs", id)); } catch (e4) {} } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
 let notifs = [];
 window.delNotify = async id => { if (!confirm("Delete this request?")) return; try { await deleteDoc(doc(db, "notify", id)); } catch (e) { alert("Could not delete."); } };
 function drawReviews() {

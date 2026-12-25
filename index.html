@@ -111,7 +111,7 @@ a{color:var(--primary)}
 .chd{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;background:#d4af37;border-radius:6px 0 0 0;cursor:nwse-resize}
 .cbox input[type=range]{width:100%;margin:14px 0 4px}
 .crow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.crow .btn{flex:1;min-width:120px}
-</style>
+.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vt div{background:var(--soft);border-radius:12px;padding:12px}.vt b{display:block;font-size:24px}.vt span{font-size:12px;color:#6b5a50}.vbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}.vbars i{flex:1;background:#b88a44;border-radius:4px 4px 0 0;min-height:2px;position:relative}.vbars i em{position:absolute;top:-16px;left:0;right:0;text-align:center;font:11px Arial;font-style:normal;color:#444}.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{padding:7px 6px;border-bottom:1px solid #eadfcb;text-align:right}.vtab th:first-child,.vtab td:first-child{text-align:left}.vtab th{font-size:12px;color:#6b5a50}.vup{color:#1d7a3a;font-weight:700}.vdn{color:#b00020;font-weight:700}.vsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vsel button{padding:7px 14px;border-radius:18px;border:1px solid #b88a44;background:#fff;cursor:pointer;font-weight:700}.vsel button.on{background:#5b0f26;color:#fff;border-color:#5b0f26}.fu{border:1px solid #eadfcb;border-radius:12px;padding:12px;margin:10px 0}.fu .btn{margin-top:6px}</style>
 </head>
 <body>
 
@@ -154,6 +154,9 @@ a{color:var(--primary)}
       <button class="tab" id="tabU" onclick="show('u')">Customers</button>
       <button class="tab" id="tabR" onclick="show('r')">Reviews</button>
       <button class="tab" id="tabO" onclick="show('o')">Orders <span id="newCount"></span></button>
+      <button class="tab" id="tabV" onclick="show('v')">Visitors</button>
+      <button class="tab" id="tabG" onclick="show('g')">Insights</button>
+      <button class="tab" id="tabW" onclick="show('w')">Follow-ups</button>
     </div>
 
     <!-- PRODUCTS -->
@@ -235,6 +238,47 @@ a{color:var(--primary)}
       </div>
       <div class="box"><h2>Login accounts</h2><p class="hint">People who logged in with Google on your shop.</p><div id="alist"></div></div>
     </div>
+    <div id="vView" hidden>
+      <div class="box">
+        <h2>Visitors</h2>
+        <p class="hint">Anonymous counts from your shop. Your own visits are not counted. Visitors are counted once per day, so a person who comes on two days counts twice in the 7 and 30 day totals.</p>
+        <div class="crow"><button class="btn ghost" onclick="loadStats(true)">Refresh</button> <button class="btn green" onclick="window.open('https://bhagavanstore.in/?nocount=1')">Open shop (not counted)</button></div>
+        <p class="hint" id="vmsg"></p>
+        <div class="vt" id="vtiles"></div>
+        <h3 style="margin:14px 0 0">Last 14 days (visits)</h3><div class="vbars" id="vbars"></div>
+      </div>
+      <div class="box">
+        <h2>Views per product</h2>
+        <div class="vsel" id="vper"></div>
+        <div id="vprod" style="overflow-x:auto"></div>
+      </div>
+    </div>
+    <div id="gView" hidden>
+      <div class="box">
+        <h2>Product insights</h2>
+        <p class="hint">Based on product page views. "Bought" counts items in orders that were not cancelled.</p>
+        <div class="vsel" id="gper"></div>
+        <h3 style="margin:10px 0 4px">Most viewed (top 10)</h3><div id="gtop" style="overflow-x:auto"></div>
+      </div>
+      <div class="box">
+        <h2>Trending</h2>
+        <p class="hint">Views in the last 7 days compared with the 7 days before. Products with fewer than 10 views in the last 7 days are left out.</p>
+        <div id="gtrend" style="overflow-x:auto"></div>
+      </div>
+      <div class="box">
+        <h2>All products</h2>
+        <div id="gall" style="overflow-x:auto"></div>
+      </div>
+    </div>
+    <div id="wView" hidden>
+      <div class="box">
+        <h2>Follow-ups</h2>
+        <p class="hint">Customers who agreed to messages and viewed a product 3 or more times without buying it. Tap the button to open WhatsApp with a message ready. You press send.</p>
+        <div class="crow"><button class="btn ghost" onclick="loadFollow(true)">Refresh</button></div>
+        <p class="hint" id="wmsg"></p>
+        <div id="wlist"></div>
+      </div>
+    </div>
 
     <!-- ORDERS -->
     <div id="rView" hidden><div class="box"><h2>Customer reviews</h2><div class="hint">Remove any review that is rude or not true.</div><div id="rlist"></div></div><div class="box"><h2>Stock requests</h2><div class="hint">Customers who asked to be told when a sold-out product is back. Message them on WhatsApp, then delete the request.</div><div id="nlist"></div></div></div>
@@ -289,7 +333,7 @@ a{color:var(--primary)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, doc, serverTimestamp, query, orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, doc, serverTimestamp, query, orderBy, where, getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== PASTE THE SAME FIREBASE CONFIG AS index.html ===== */
 const firebaseConfig = {
@@ -362,8 +406,113 @@ onAuthStateChanged(auth, user => {
   }, () => { $("alist").innerHTML = `<div class="empty">Cannot read accounts. Update the Firestore rules (see the setup note), then refresh.</div>`; }));
 });
 
+
+/* ---------- visitors, insights and follow-ups ---------- */
+const istDay = (t = Date.now()) => new Date(t + 19800000).toISOString().slice(0, 10);
+const dayAgo = n => istDay(Date.now() - n * 86400000);
+let vsDays = {}, vsAll = {}, psDocs = [], ptot = {}, statsAt = 0, vPer = "7", gPer = "7";
+const pname = id => products.find(p => p.id === id)?.name || "(deleted product)";
+window.loadStats = async force => {
+  if (!force && Date.now() - statsAt < 60000) { drawVisitors(); drawInsights(); return; }
+  $("vmsg").textContent = "Loading...";
+  try {
+    const [a, b, c] = await Promise.all([getDocs(collection(db, "vstats")), getDocs(query(collection(db, "pstats"), where("day", ">=", dayAgo(59)))), getDocs(collection(db, "ptotal"))]);
+    vsDays = {}; vsAll = {}; a.docs.forEach(d => { if (d.id === "all") vsAll = d.data(); else vsDays[d.id] = d.data(); });
+    psDocs = b.docs.map(d => d.data()); ptot = {}; c.docs.forEach(d => ptot[d.id] = d.data());
+    statsAt = Date.now(); $("vmsg").textContent = "Updated " + new Date().toLocaleTimeString();
+  } catch (e) { $("vmsg").textContent = "Cannot read the counts. Update the Firestore rules, then refresh."; }
+  drawVisitors(); drawInsights();
+};
+const sumDays = (from, to) => { let v = 0, u = 0; Object.entries(vsDays).forEach(([d, x]) => { if (d >= from && d <= to) { v += x.visits || 0; u += x.uniq || 0; } }); return {v, u}; };
+const perBtns = (el, cur, fn, opts) => { $(el).innerHTML = opts.map(([k, t]) => `<button class="${cur === k ? "on" : ""}" onclick="${fn}('${k}')">${t}</button>`).join(""); };
+const PERS = [["0", "Today"], ["7", "7 days"], ["30", "30 days"], ["all", "All time"]];
+/* views and unique visitors per product for a period; offset 1 means the period before */
+function prodStats(per, prev) {
+  const m = {};
+  const add = (id, v, u) => { const r = m[id] || (m[id] = {id, views: 0, uniq: 0}); r.views += v; r.uniq += u; };
+  if (per === "all") { if (prev) return m; Object.entries(ptot).forEach(([id, x]) => add(id, x.views || 0, x.uniq || 0)); return m; }
+  const n = Number(per), len = n === 0 ? 1 : n, start = prev ? dayAgo(n === 0 ? 1 : 2 * len - 1) : dayAgo(n === 0 ? 0 : len - 1), end = prev ? dayAgo(n === 0 ? 1 : len) : istDay();
+  psDocs.forEach(x => { if (x.day >= start && x.day <= end) add(x.pid, x.views || 0, x.uniq || 0); });
+  return m;
+}
+window.setVper = k => { vPer = k; drawVisitors(); };
+window.setGper = k => { gPer = k; drawInsights(); };
+function drawVisitors() {
+  const t = sumDays(istDay(), istDay()), w = sumDays(dayAgo(6), istDay()), mo = sumDays(dayAgo(29), istDay());
+  $("vtiles").innerHTML = [[vsAll.visits || 0, "Total visits"], [vsAll.uniq || 0, "Unique visitors (all time)"], [t.v, "Visits today"], [t.u, "Unique today"], [w.v, "Visits, 7 days"], [w.u, "Unique, 7 days"], [mo.v, "Visits, 30 days"], [mo.u, "Unique, 30 days"]].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
+  const days = Array.from({length: 14}, (_, i) => dayAgo(13 - i)), mx = Math.max(1, ...days.map(d => vsDays[d]?.visits || 0));
+  $("vbars").innerHTML = days.map(d => { const v = vsDays[d]?.visits || 0; return `<i title="${d}: ${v}" style="height:${Math.max(2, Math.round(v / mx * 80))}px"><em>${v || ""}</em></i>`; }).join("");
+  perBtns("vper", vPer, "setVper", PERS);
+  const rows = Object.values(prodStats(vPer, false)).sort((a, b) => b.views - a.views);
+  $("vprod").innerHTML = rows.length ? `<table class="vtab"><tr><th>Product</th><th>Views</th><th>Unique visitors</th></tr>${rows.map(r => `<tr><td>${esc(pname(r.id))}</td><td>${r.views}</td><td>${r.uniq}</td></tr>`).join("")}</table>` : `<div class="empty">No views yet for this period.</div>`;
+}
+const boughtIn = (from, to) => {
+  const m = {};
+  ordersAll.forEach(o => {
+    if (/cancel|payment pending/i.test(String(o.status))) return;
+    const d = o.createdAt?.seconds ? istDay(o.createdAt.seconds * 1000) : null;
+    if (!d || d < from || d > to) return;
+    (o.items || []).forEach(i => { m[i.id] = (m[i.id] || 0) + Number(i.qty || 1); });
+  });
+  return m;
+};
+const chg = (cur, prev, canCompare) => { if (!canCompare) return "-"; if (!prev) return cur ? '<span class="vup">new</span>' : "-"; const p = Math.round((cur - prev) / prev * 100); return `<span class="${p > 0 ? "vup" : p < 0 ? "vdn" : ""}">${p > 0 ? "+" : ""}${p}%</span>`; };
+function drawInsights() {
+  perBtns("gper", gPer, "setGper", PERS);
+  const cur = prodStats(gPer, false), prev = prodStats(gPer, true), n = gPer === "all" ? 0 : Number(gPer);
+  const from = gPer === "all" ? "0000" : dayAgo(n === 0 ? 0 : n - 1), bought = boughtIn(from, istDay()), can = gPer !== "all";
+  const ids = new Set([...products.map(p => p.id), ...Object.keys(cur)]);
+  const all = [...ids].map(id => ({id, views: cur[id]?.views || 0, uniq: cur[id]?.uniq || 0, pv: prev[id]?.views || 0, bought: bought[id] || 0}));
+  const row = r => `<tr><td>${esc(pname(r.id))}</td><td>${r.views}</td><td>${r.uniq}</td><td>${r.bought}</td><td>${chg(r.views, r.pv, can)}</td></tr>`;
+  const head = `<table class="vtab"><tr><th>Product</th><th>Views</th><th>Unique</th><th>Bought</th><th>Change</th></tr>`;
+  const top = all.filter(r => r.views > 0).sort((a, b) => b.views - a.views).slice(0, 10);
+  $("gtop").innerHTML = top.length ? head + top.map(row).join("") + "</table>" : `<div class="empty">No views yet for this period.</div>`;
+  const c7 = prodStats("7", false), p7 = prodStats("7", true);
+  const tr = Object.keys(c7).map(id => ({id, cur: c7[id].views, prev: p7[id]?.views || 0})).filter(r => r.cur >= 10 && r.cur > r.prev).map(r => ({...r, g: (r.cur - r.prev) / Math.max(r.prev, 1)})).sort((a, b) => b.g - a.g).slice(0, 10);
+  $("gtrend").innerHTML = tr.length ? `<table class="vtab"><tr><th>Product</th><th>Last 7 days</th><th>Before</th><th>Change</th></tr>${tr.map(r => `<tr><td>${esc(pname(r.id))}</td><td>${r.cur}</td><td>${r.prev}</td><td>${chg(r.cur, r.prev, true)}</td></tr>`).join("")}</table>` : `<div class="empty">Nothing is trending yet. A product needs at least 10 views in the last 7 days and more than the 7 days before.</div>`;
+  const rest = all.slice().sort((a, b) => b.views - a.views || String(pname(a.id)).localeCompare(pname(b.id)));
+  $("gall").innerHTML = rest.length ? head + rest.map(row).join("") + "</table>" : `<div class="empty">No products yet.</div>`;
+}
+/* follow-ups: consenting customers who viewed a product 3+ times and did not buy it */
+let intDocs = [], followAt = 0;
+window.loadFollow = async force => {
+  if (!force && Date.now() - followAt < 60000) { drawFollow(); return; }
+  $("wmsg").textContent = "Loading...";
+  try { const sn = await getDocs(collection(db, "interest")); intDocs = sn.docs.map(d => ({id: d.id, ...d.data()})); followAt = Date.now(); $("wmsg").textContent = ""; }
+  catch (e) { $("wmsg").textContent = "Cannot read the viewing data. Update the Firestore rules, then refresh."; }
+  drawFollow();
+};
+function drawFollow() {
+  const boughtBy = new Set(); ordersAll.forEach(o => { if (o.uid && !/cancel|payment pending/i.test(String(o.status))) (o.items || []).forEach(i => boughtBy.add(o.uid + "_" + i.id)); });
+  const by = new Map(); let skipped = 0;
+  intDocs.forEach(x => {
+    if ((x.views || 0) < 3 || boughtBy.has(x.uid + "_" + x.pid) || !products.some(p => p.id === x.pid)) return;
+    const a = accounts.find(u => u.id === x.uid);
+    if (!a || !a.msgOk || !/^[6-9]\d{9}$/.test(String(a.msgPhone || ""))) { skipped++; return; }
+    let c = by.get(x.uid); if (!c) { c = {uid: x.uid, name: a.name || "Customer", phone: a.msgPhone, items: []}; by.set(x.uid, c); }
+    c.items.push(x);
+  });
+  const list = [...by.values()];
+  $("wlist").innerHTML = (list.length ? list.map(c => {
+    const prods = c.items.sort((a, b) => b.views - a.views).map(x => `${esc(pname(x.pid))} (${x.views} views)`).join(", ");
+    const last = c.items.reduce((m, x) => Math.max(m, x.followedAt?.seconds || 0), 0);
+    return `<div class="fu"><b>${esc(c.name)}</b> · ${esc(c.phone)}<br>${prods}${last ? `<br><span class="hint">Last messaged ${new Date(last * 1000).toLocaleDateString()}</span>` : ""}<br><button class="btn green" onclick="sendFollow('${esc(c.uid)}')">Send on WhatsApp</button></div>`;
+  }).join("") : `<div class="empty">No one to follow up right now.</div>`) + (skipped ? `<p class="hint">${skipped} other viewing record${skipped === 1 ? "" : "s"} skipped because the customer did not agree to messages.</p>` : "");
+  window._fu = by;
+}
+window.sendFollow = uid => {
+  const c = window._fu?.get(uid); if (!c) return;
+  const first = String(c.name).split(" ")[0], top = c.items[0], link = "https://bhagavanstore.in/p/" + encodeURIComponent(top.pid);
+  const names = c.items.slice(0, 2).map(x => pname(x.pid)).join(" and ");
+  const text = `Hello ${first}, this is Bhagavan Imitation and Gifts. We saw you liked ${names}. It is still available, and we are happy to help if you have any questions. ${link}`;
+  window.open("https://wa.me/91" + c.phone + "?text=" + encodeURIComponent(text), "_blank");
+  c.items.forEach(x => updateDoc(doc(db, "interest", x.id), {followedAt: serverTimestamp()}).catch(() => {}));
+};
+
 window.show = t => {
-  [["p","pView","tabP"],["f","fView","tabF"],["i","iView","tabI"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"]].forEach(([k, v, b]) => {
+  if (t === "v" || t === "g") loadStats(false);
+  if (t === "w") loadFollow(false);
+  [["p","pView","tabP"],["f","fView","tabF"],["i","iView","tabI"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"],["v","vView","tabV"],["g","gView","tabG"],["w","wView","tabW"]].forEach(([k, v, b]) => {
     $(v).hidden = t !== k; $(b).classList.toggle("on", t === k);
   });
 };

@@ -182,7 +182,7 @@ a{color:var(--primary)}
         <label class="f" for="pcolors">Colours (optional) - type the colour names with a comma between them</label><input id="pcolors" maxlength="200" placeholder="Red, Green, Gold">
         <div class="hint">Leave empty if the product has only one colour. Customers pick one colour before ordering.</div>
         <label class="f" for="pphoto">Photo (best size: square, 1000 × 1000 pixels)</label><input id="pphoto" type="file" accept="image/*">
-        <div id="pPrevBox" class="pgrid" style="display:none"><img id="pPrev" class="preview pr" alt=""><div class="hint" style="margin:4px 0 0">This is how it shows in the shop: exactly what you put inside the square.</div><button type="button" class="ebtn" id="pEdit" onclick="reCrop('P')">Crop photo</button></div>
+        <div id="pPrevBox" class="pgrid" style="display:none;position:relative;width:fit-content;max-width:100%"><span style="position:relative;display:inline-block;max-width:100%"><button type="button" id="pRm" aria-label="Remove this photo" title="Remove this photo" style="position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#8a1f1f;color:#fff;font:700 16px/1 Arial;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 2px 6px #0006;z-index:2" onclick="rmMain()">&times;</button><img id="pPrev" class="preview pr" alt=""></span><div class="hint" style="margin:4px 0 0">This is how it shows in the shop: exactly what you put inside the square.</div><button type="button" class="ebtn" id="pEdit" onclick="reCrop('P')">Crop photo</button></div>
         <label class="f" for="pmore">More photos (optional, up to 5) - choose several at once</label><input id="pmore" type="file" accept="image/*" multiple>
         <div id="pmoreList" class="pgrid"></div>
         <div id="pcmap"></div>
@@ -599,7 +599,7 @@ $("corig").onclick = () => { // whole picture, original shape, no frame
   const up = () => { m = null; }; rc.addEventListener("pointerup", up); rc.addEventListener("pointercancel", up);
   addEventListener("resize", () => { if (cz) { const o = cz.k; cLayout(); const q = o / cz.k; cRect({x: cz.r.x * q, y: cz.r.y * q, w: cz.r.w * q}); } });
 })();
-const setImg = {P: d => { imgP = d; showPrev("pPrev", d); }, C: d => { imgC = d; showPrev("cPrev", d); }, B: d => { imgB = d; showPrev("bPrev", d); }};
+const setImg = {P: d => { window.__rmMain = false; imgP = d; showPrev("pPrev", d); }, C: d => { imgC = d; showPrev("cPrev", d); }, B: d => { imgB = d; showPrev("bPrev", d); }};
 function pickPhoto(input, kind) {
   const f = input.files[0]; if (!f) return; const u = URL.createObjectURL(f);
   return openCrop(u, kind, setImg[kind]);
@@ -626,7 +626,7 @@ function fillCats() {
 let moreImgs = [], cmapSel = {};
 const colorNames = () => [...new Set(($("pcolors").value || "").split(/[,;\n]/).map(x => x.trim().replace(/\s+/g, " ").slice(0, 24)).filter(Boolean))].slice(0, 12).map(x => x.charAt(0).toUpperCase() + x.slice(1));
 function renderMore() {
-  $("pmoreList").innerHTML = moreImgs.map((d, i) => `<div style="display:inline-block;margin:4px;text-align:center"><img src="${d}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;display:block"><div class="hint" style="margin:2px 0">Photo ${i + 2}</div><button type="button" class="ebtn" onclick="delMore(${i})">Remove</button></div>`).join("");
+  $("pmoreList").innerHTML = moreImgs.map((d, i) => `<div style="display:inline-block;margin:4px;text-align:center;position:relative"><img src="${d}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;display:block"><button type="button" aria-label="Remove photo ${i + 2}" title="Remove this photo" style="position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#8a1f1f;color:#fff;font:700 16px/1 Arial;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 2px 6px #0006" onclick="delMore(${i})">&times;</button><div class="hint" style="margin:2px 0">Photo ${i + 2}</div></div>`).join("");
   renderCmap();
 }
 function renderCmap() {
@@ -635,6 +635,8 @@ function renderCmap() {
   $("pcmap").innerHTML = `<label class="f">Which photo shows for each colour?</label>` + cs.map(c => { const v = Math.min(cmapSel[c] || 0, n); return `<div class="row" style="align-items:center;margin:4px 0"><b style="min-width:90px">${esc(c)}</b><select data-cm="${esc(c)}" onchange="cmapSel[this.dataset.cm]=Number(this.value)"><option value="0"${v === 0 ? " selected" : ""}>Main photo</option>${moreImgs.map((d, i) => `<option value="${i + 1}"${v === i + 1 ? " selected" : ""}>Photo ${i + 2}</option>`).join("")}</select></div>`; }).join("");
 }
 window.cmapSel = cmapSel;
+window.__rmMain = false;
+window.rmMain = () => { imgP = ""; showPrev("pPrev", ""); $("pphoto").value = ""; if (editP_) window.__rmMain = true; const sg = $("aiSug"); if (sg) sg.style.display = "none"; if (window.adminNote) window.adminNote("Photo removed. Save the product to keep this change."); };
 window.delMore = i => { moreImgs.splice(i, 1); for (const k in cmapSel) { if (cmapSel[k] === i + 1) cmapSel[k] = 0; else if (cmapSel[k] > i + 1) cmapSel[k]--; } renderMore(); };
 $("pcolors").addEventListener("input", renderCmap);
 $("pmore").onchange = async e => {
@@ -651,7 +653,7 @@ $("pmore").onchange = async e => {
   renderMore();
 };
 window.resetP = () => {
-  editP_ = null; imgP = ""; moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; renderMore();
+  editP_ = null; imgP = ""; window.__rmMain = false; moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; renderMore();
   ["pname", "pbar", "pqty", "pcat", "pprice", "pmrp", "pdesc", "pcolors", "pphoto"].forEach(i => $(i).value = "");
   showPrev("pPrev", ""); { const sg = $("aiSug"); if (sg) sg.style.display = "none"; } $("pTitle").textContent = "Add product"; note("pmsg", "");
 };
@@ -696,7 +698,7 @@ window.saveProduct = async () => {
   if (pq !== null) { data.qty = pq; data.stock = pq > 0; }
   if (moreImgs.join("").length > 850000) return note("pmsg", "The extra photos are too big together. Remove one or two.");
   data.gn = moreImgs.length; data.cmap = {}; colorNames().forEach(c => { const v = Math.min(cmapSel[c] || 0, moreImgs.length); if (v > 0) data.cmap[c] = v; });
-  if (imgP) data.image = imgP;
+  if (imgP) data.image = imgP; else if (window.__rmMain) data.image = "";
   try {
     let pid = editP_;
     if (editP_) await updateDoc(doc(db, "products", editP_), data);
@@ -743,7 +745,7 @@ async function backfillCodes() {
 }
 window.editP = id => {
   const p = products.find(x => x.id === id); if (!p) return;
-  editP_ = id; imgP = "";
+  editP_ = id; imgP = ""; window.__rmMain = false;
   $("pname").value = p.name; $("pbar").value = p.barcode || ""; $("pqty").value = Number.isFinite(p.qty) ? p.qty : ""; $("pcat").value = p.cat || ""; $("pprice").value = p.price; $("pmrp").value = p.mrp || ""; $("pdesc").value = p.desc || ""; $("pcolors").value = Array.isArray(p.colors) ? p.colors.join(", ") : ""; $("pphoto").value = "";
   $("pTitle").textContent = "Edit product"; showPrev("pPrev", p.image || ""); note("pmsg", "");
   moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; Object.assign(cmapSel, p.cmap || {}); renderMore();

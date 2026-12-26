@@ -113,7 +113,7 @@ a{color:var(--primary)}
 .chd{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;background:#d4af37;border-radius:6px 0 0 0;cursor:nwse-resize}
 .cbox input[type=range]{width:100%;margin:14px 0 4px}
 .crow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.crow .btn{flex:1;min-width:120px}
-.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vt div{background:var(--soft);border-radius:12px;padding:12px}.vt b{display:block;font-size:24px}.vt span{font-size:12px;color:#6b5a50}.vbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}.vbars i{flex:1;background:#b88a44;border-radius:4px 4px 0 0;min-height:2px;position:relative}.vbars i em{position:absolute;top:-16px;left:0;right:0;text-align:center;font:11px Arial;font-style:normal;color:#444}.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{padding:7px 6px;border-bottom:1px solid #eadfcb;text-align:right}.vtab th:first-child,.vtab td:first-child{text-align:left}.vtab th{font-size:12px;color:#6b5a50}.vup{color:#1d7a3a;font-weight:700}.vdn{color:#b00020;font-weight:700}.vsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vsel button{padding:7px 14px;border-radius:18px;border:1px solid #b88a44;background:#fff;cursor:pointer;font-weight:700}.vsel button.on{background:#5b0f26;color:#fff;border-color:#5b0f26}.fu{border:1px solid #eadfcb;border-radius:12px;padding:12px;margin:10px 0}.fu .btn{margin-top:6px}</style>
+.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vt div{background:var(--soft);border-radius:12px;padding:12px}.vt b{display:block;font-size:24px}.vt span{font-size:12px;color:#6b5a50}.vbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}.vbars i{flex:1;background:#b88a44;border-radius:4px 4px 0 0;min-height:2px;position:relative}.vbars i em{position:absolute;top:-16px;left:0;right:0;text-align:center;font:11px Arial;font-style:normal;color:#444}.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{padding:7px 6px;border-bottom:1px solid #eadfcb;text-align:right}.vtab th:first-child,.vtab td:first-child{text-align:left}.vtab th{font-size:12px;color:#6b5a50}.vup{color:#1d7a3a;font-weight:700}.vdn{color:#b00020;font-weight:700}.vsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vsel button{padding:7px 14px;border-radius:18px;border:1px solid #b88a44;background:#fff;cursor:pointer;font-weight:700}.vsel button.on{background:#5b0f26;color:#fff;border-color:#5b0f26}.fu{border:1px solid #eadfcb;border-radius:12px;padding:12px;margin:10px 0}.fu .btn{margin-top:6px}button[onclick^="delP("],button[onclick^="delNotify("],button[onclick^="delReview("],button[onclick^="delC("],button[onclick^="delB("],button[onclick^="cleanCats("],button[onclick^="payReceived("]{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}button[onclick^="delP("]::after,button[onclick^="delNotify("]::after,button[onclick^="delReview("]::after,button[onclick^="delC("]::after,button[onclick^="delB("]::after,button[onclick^="cleanCats("]::after,button[onclick^="payReceived("]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.28);pointer-events:none}button.holding::after{width:100%!important;transition:width 1.2s linear}</style>
 </head>
 <body>
 
@@ -954,7 +954,26 @@ window.printLabels = async (mode, id, pv) => {
 };
 const orderByCode = c => { const k = String(c).trim().replace(/^(?:SBA|BFO)-/i, "").toUpperCase(); return k.length >= 4 ? ordersAll.find(o => o.id.slice(0, k.length).toUpperCase() === k) : null; };
 window.scanOrderBox = () => { const v = $("oscan").value.trim(); $("oscan").value = ""; if (!v) return; const o = orderByCode(v); if (!o) { beep(false); return note("omsg", "No order found for: " + v); } note("omsg", ""); openPack(o.id); };
-window.holdConfirm = msg => new Promise(res => {
+/* press-and-hold directly on the button, no popup, for every delete and for "Payment received" */
+const HOLD_FN = ["delP", "delNotify", "delReview", "delC", "delB", "cleanCats", "payReceived"];
+const HOLD_SEL = HOLD_FN.map(n => 'button[onclick^="' + n + '("]').join(",");
+let hT = null, hB = null;
+const hStop = () => { clearTimeout(hT); hT = null; if (hB) hB.classList.remove("holding"); hB = null; };
+function hStart(b) {
+  if (hB === b) return; hStop(); hB = b; b.classList.add("holding");
+  hT = setTimeout(() => { hT = null; b.classList.remove("holding"); hB = null; window.__holdPass = true; try { b.click(); } finally { window.__holdPass = false; } }, 1200);
+}
+document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest(HOLD_SEL); if (b && !b.disabled && (!e.button || e.button === 0)) hStart(b); }, true);
+["pointerup", "pointercancel", "pointerleave", "dragstart"].forEach(t => document.addEventListener(t, () => { if (hT) hStop(); }, true));
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { const b = e.target.closest && e.target.closest(HOLD_SEL); if (b) { e.preventDefault(); hStart(b); } } }, true);
+document.addEventListener("keyup", e => { if (hT && (e.key === "Enter" || e.key === " ")) hStop(); }, true);
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(HOLD_SEL)) e.preventDefault(); }, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(HOLD_SEL); if (!b || window.__holdPass) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (!b.dataset.t0) { b.dataset.t0 = b.textContent; b.textContent = "Press and hold"; setTimeout(() => { b.textContent = b.dataset.t0; delete b.dataset.t0; }, 1100); }
+}, true);
+window.holdConfirm = msg => window.__holdPass ? Promise.resolve(true) : new Promise(res => {
   const w = document.createElement("div"); w.className = "hcm";
   w.innerHTML = '<div class="box" role="alertdialog" aria-modal="true"><p></p><div class="row"><button class="btn ghost" type="button" data-c>Cancel</button><button class="hold" type="button" aria-label="Press and hold to delete"><i></i><span><b class="ti" style="display:inline-block">&#128465;</b> Hold to delete</span></button></div><div aria-live="polite" class="sr" style="position:absolute;left:-9999px"></div></div>';
   w.querySelector("p").textContent = msg;

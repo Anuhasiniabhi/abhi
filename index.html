@@ -21,6 +21,7 @@ header h1{font-size:18px;font-weight:800}
 .wrap{max-width:720px;margin:0 auto;padding:14px 14px 0}
 .tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
 .tabw{position:relative}.tabw .tabs{scroll-behavior:smooth;padding:0 34px}.tarr{position:absolute;top:0;height:calc(100% - 14px);width:32px;border:1px solid #d9c9a3;border-radius:10px;background:#5b0f26;color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2;padding:0}.tarr.l{left:0}.tarr.r{right:0}
+.hcm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}.hcm .box{background:#fff;border-radius:14px;padding:20px;max-width:380px;width:100%}.hcm p{margin:0 0 16px;line-height:1.5;white-space:pre-wrap}.hcm .row{display:flex;gap:10px}.hold{position:relative;overflow:hidden;flex:1;min-height:48px;border:0;border-radius:10px;background:#f6d5d5;color:#7a1212;font-weight:700;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}.hold i{position:absolute;inset:0;background:#c62828;transform-origin:left;transform:scaleX(0);transition:transform .2s ease-out}.hold.go i{transform:scaleX(1);transition:transform 1.2s linear}.hold span{position:relative;z-index:1;mix-blend-mode:normal}.hold.go span{color:#fff}.hold.done{animation:hpulse .25s}@keyframes hpulse{50%{transform:scale(.97)}}.hold.go .ti{animation:hshake .25s 3}@keyframes hshake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@media(prefers-reduced-motion:reduce){.hold.done,.hold.go .ti{animation:none}}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 0 auto;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-weight:700;font-size:14px;white-space:nowrap}
 .tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
@@ -725,9 +726,9 @@ window.editP = id => {
   scrollTo({top: 0, behavior: "smooth"});
 };
 window.toggleStock = async id => { const p = products.find(x => x.id === id); await updateDoc(doc(db, "products", id), {stock: p.stock === false}); };
-window.delP = async id => { if (!confirm("Delete this product?")) return; try { await deleteDoc(doc(db, "products", id)); try { await deleteDoc(doc(db, "pimgs", id)); } catch (e4) {} } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+window.delP = async id => { if (!await holdConfirm("Delete this product?")) return; try { await deleteDoc(doc(db, "products", id)); try { await deleteDoc(doc(db, "pimgs", id)); } catch (e4) {} } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
 let notifs = [];
-window.delNotify = async id => { if (!confirm("Delete this request?")) return; try { await deleteDoc(doc(db, "notify", id)); } catch (e) { alert("Could not delete."); } };
+window.delNotify = async id => { if (!await holdConfirm("Delete this request?")) return; try { await deleteDoc(doc(db, "notify", id)); } catch (e) { alert("Could not delete."); } };
 function drawReviews() {
   const nm = id => products.find(p => p.id === id)?.name || "(deleted product)";
   $("rlist").innerHTML = reviews.length ? reviews.map(r => `
@@ -736,7 +737,7 @@ function drawReviews() {
       <div class="acts"><button class="btn sm red" onclick="delReview('${esc(r.id)}')">Delete</button></div>
     </div>`).join("") : `<div class="empty">No reviews yet.</div>`;
 }
-window.delReview = async id => { if (!confirm("Delete this review?")) return; try { await deleteDoc(doc(db, "reviews", id)); } catch (e) { alert("Could not delete. Check that you are logged in."); } };
+window.delReview = async id => { if (!await holdConfirm("Delete this review?")) return; try { await deleteDoc(doc(db, "reviews", id)); } catch (e) { alert("Could not delete. Check that you are logged in."); } };
 function drawProducts() {
   $("plist").innerHTML = products.length ? products.map(p => `
     <div class="item">
@@ -807,7 +808,7 @@ window.editC = id => {
   $("cTitle").textContent = "Edit category (name cannot change)"; showPrev("cPrev", c.image || ""); note("cmsg", "");
   scrollTo({top: 0, behavior: "smooth"});
 };
-window.delC = async id => { if (!confirm("Delete this category? Products keep their category name.")) return; try { await deleteDoc(doc(db, "categories", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+window.delC = async id => { if (!await holdConfirm("Delete this category? Products keep their category name.")) return; try { await deleteDoc(doc(db, "categories", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
 function drawCats() {
   const tops = categories.filter(c => !c.parent), ordered = [];
   tops.forEach(t => { ordered.push(t); categories.filter(c => c.parent === t.name).forEach(k => ordered.push(k)); });
@@ -832,7 +833,7 @@ window.cleanCats = async () => {
   const keep = new Set([...SEED_TOPS, ...SEED_SUBS.map(n => "Imitation (Covering) - " + n), ...SEED_STUDS.map(n => "Studs - " + n), ...SEED_GOLD.map(n => "Anti Tarnish Gold - " + n), ...SEED_SILVER.map(n => "Anti Tarnish Silver - " + n)].map(n => n.toLowerCase()));
   const extra = categories.filter(c => !keep.has((c.name || "").toLowerCase()));
   if (!extra.length) return note("smsg", "No other categories to delete.", true);
-  if (!confirm("Delete these " + extra.length + " categories?\n\n" + extra.map(c => c.name).join(", ") + "\n\nProducts are not deleted.")) return;
+  if (!await holdConfirm("Delete these " + extra.length + " categories?\n\n" + extra.map(c => c.name).join(", ") + "\n\nProducts are not deleted.")) return;
   try { for (const c of extra) await deleteDoc(doc(db, "categories", c.id)); note("smsg", extra.length + " categories deleted.", true); }
   catch (e) { note("smsg", "Could not delete: " + (e.code || e.message)); }
 };
@@ -872,7 +873,7 @@ window.editB = id => {
   $("bTitle").textContent = "Edit offer banner"; showPrev("bPrev", b.image || ""); note("bmsg", "");
   scrollTo({top: 0, behavior: "smooth"});
 };
-window.delB = async id => { if (!confirm("Delete this banner?")) return; try { await deleteDoc(doc(db, "banners", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
+window.delB = async id => { if (!await holdConfirm("Delete this banner?")) return; try { await deleteDoc(doc(db, "banners", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
 function drawBanners() {
   $("blist").innerHTML = banners.length ? banners.map((b, i) => `
     <div class="item">
@@ -953,6 +954,21 @@ window.printLabels = async (mode, id, pv) => {
 };
 const orderByCode = c => { const k = String(c).trim().replace(/^(?:SBA|BFO)-/i, "").toUpperCase(); return k.length >= 4 ? ordersAll.find(o => o.id.slice(0, k.length).toUpperCase() === k) : null; };
 window.scanOrderBox = () => { const v = $("oscan").value.trim(); $("oscan").value = ""; if (!v) return; const o = orderByCode(v); if (!o) { beep(false); return note("omsg", "No order found for: " + v); } note("omsg", ""); openPack(o.id); };
+window.holdConfirm = msg => new Promise(res => {
+  const w = document.createElement("div"); w.className = "hcm";
+  w.innerHTML = '<div class="box" role="alertdialog" aria-modal="true"><p></p><div class="row"><button class="btn ghost" type="button" data-c>Cancel</button><button class="hold" type="button" aria-label="Press and hold to delete"><i></i><span><b class="ti" style="display:inline-block">&#128465;</b> Hold to delete</span></button></div><div aria-live="polite" class="sr" style="position:absolute;left:-9999px"></div></div>';
+  w.querySelector("p").textContent = msg;
+  const b = w.querySelector(".hold"), live = w.querySelector("[aria-live]"); let t = null, fin = false;
+  const start = () => { if (fin) return; b.classList.add("go"); clearTimeout(t); t = setTimeout(() => { fin = true; b.classList.add("done"); b.querySelector("span").textContent = "Deleted"; live.textContent = "Deleted"; setTimeout(() => { w.remove(); res(true); }, 280); }, 1200); };
+  const stop = () => { if (fin) return; clearTimeout(t); b.classList.remove("go"); };
+  b.addEventListener("pointerdown", e => { e.preventDefault(); start(); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
+  b.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") stop(); });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+  w.querySelector("[data-c]").onclick = () => { clearTimeout(t); w.remove(); res(false); };
+  document.body.appendChild(w);
+});
 window.tabScroll = d => { const t = document.querySelector(".tabs"); if (t) t.scrollBy({left: d * 220, behavior: "smooth"}); };
 window.printSlip = (id, pv) => {
   const o = ordersAll.find(x => x.id === id); if (!o) return;

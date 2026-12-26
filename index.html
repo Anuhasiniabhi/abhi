@@ -1268,7 +1268,7 @@ function newOrderPop(o) {
   try { const t = document.title; document.title = "(New order) " + t.replace(/^\(New order\) /, ""); setTimeout(() => document.title = t, 15000); } catch (e) {}
 }
 /* ---------- orders ---------- */
-const STATUSES = ["new", "payment pending", "paid", "packed", "shipped", "delivered", "cancelled", "payment cancelled"];
+const STATUSES = ["new", "payment pending", "paid", "cancel requested", "packed", "shipped", "delivered", "cancelled", "payment cancelled"];
 window.setStatus = async (id, v) => { try { await updateDoc(doc(db, "orders", id), {status: v}); } catch (e) { return alert("Could not update: " + (e.code || e.message)); } const o = ordersAll.find(x => x.id === id); if (o) await applyStock(o, v); };
 window.payReceived = async id => {
   const o = ordersAll.find(x => x.id === id); if (!o) return;
@@ -1292,7 +1292,7 @@ window.waUpdate = id => {
   window.open("https://wa.me/91" + ph + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
 };
 let ordF = "new";
-const ORD_GROUPS = [["new", "New", ["new", "paid", "payment pending"]], ["packed", "Packed", ["packed"]], ["shipped", "Shipped", ["shipped"]], ["delivered", "Delivered", ["delivered"]], ["cancelled", "Cancelled", ["cancelled", "payment cancelled"]], ["all", "All", null]];
+const ORD_GROUPS = [["new", "New", ["new", "paid", "payment pending", "cancel requested"]], ["packed", "Packed", ["packed"]], ["shipped", "Shipped", ["shipped"]], ["delivered", "Delivered", ["delivered"]], ["cancelled", "Cancelled", ["cancelled", "payment cancelled"]], ["all", "All", null]];
 window.setOrdF = f => { ordF = f; drawOrders(); };
 window.drawOrders = () => drawOrders();
 function drawOrders() {
@@ -1314,6 +1314,7 @@ function drawOrders() {
       <div class="addr">${esc(o.address)}</div>
       <small style="color:var(--muted)">${o.email ? "Account: " + esc(o.email) : "Guest order"}</small>
       ${o.paymentId ? `<small style="color:var(--muted)">Payment ID: ${esc(o.paymentId)}</small>` : ""}
+      ${o.status === "cancel requested" ? `<div style="margin-top:6px;padding:8px;border-radius:8px;background:#fde4e4;color:#8a1f1f"><b>The customer asked to cancel this order.</b><br><small>If they already paid, refund ₹${esc(o.total)} to their UPI, then set the status to Cancelled.</small></div>` : ""}
       ${o.utr ? `<div style="margin-top:6px;padding:8px;border-radius:8px;background:#fff3d6"><b>UPI transaction number: ${esc(o.utr)}</b><br><small>Check your bank or Paytm app for ₹${esc(o.total)} with this number, then tap the button.</small>${o.status === "payment pending" ? `<div class="row" style="margin-top:8px"><button class="btn green" onclick="payReceived('${o.id}')">Payment received</button></div>` : ""}</div>` : ""}
       <div class="row" style="margin-top:8px"><button class="btn sm green" onclick="openPack('${o.id}')">Scan to pack</button><button class="btn sm ghost" onclick="printSlip('${o.id}')">Print packing slip</button><button class="btn sm ghost" onclick="printSlip('${o.id}',true)">Preview slip</button></div>
       <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" style="width:auto;min-height:0;margin:0" ${o.pay === "paid" ? "checked" : ""} onchange="setPay('${o.id}',this.checked)"> Money received (mark paid)</label>

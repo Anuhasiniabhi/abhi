@@ -1263,6 +1263,14 @@ function newOrderPop(o) {
 /* ---------- orders ---------- */
 const STATUSES = ["new", "payment pending", "paid", "packed", "shipped", "delivered", "cancelled", "payment cancelled"];
 window.setStatus = async (id, v) => { try { await updateDoc(doc(db, "orders", id), {status: v}); } catch (e) { return alert("Could not update: " + (e.code || e.message)); } const o = ordersAll.find(x => x.id === id); if (o) await applyStock(o, v); };
+window.payReceived = async id => {
+  const o = ordersAll.find(x => x.id === id); if (!o) return;
+  if (!confirm("Did you see ₹" + o.total + " in your bank or Paytm app for this order (number " + (o.utr || "") + ")?\n\nOK marks the order as paid.")) return;
+  try { await updateDoc(doc(db, "orders", id), {status: "paid", pay: "paid", paidAt: serverTimestamp()}); } catch (e) { return alert("Could not update: " + (e.code || e.message)); }
+  const ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+  const msg = `Hello ${o.name}, we received your payment of ₹${o.total} for your order ${ocode(id)} at Sri Bhagavan Imitation and Gifts. Your order is confirmed and will be packed soon. Thank you!`;
+  if (confirm("Marked as paid. Open WhatsApp to tell the customer?")) window.open("https://wa.me/91" + ph + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+};
 window.setPay = (id, v) => updateDoc(doc(db, "orders", id), {pay: v ? "paid" : "unpaid"}).catch(e => alert("Could not update: " + (e.code || e.message)));
 window.saveTrack = async id => {
   const g = k => document.getElementById(k + "_" + id).value.trim();
@@ -1292,13 +1300,14 @@ function drawOrders() {
     const ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
     const when = o.createdAt?.seconds ? new Date(o.createdAt.seconds * 1000).toLocaleString("en-IN") : "";
     return `<div class="box ord">
-      <div class="top"><b>₹${esc(o.total)} · ${o.mode === "online" ? "Online" : "Cash on delivery"}</b><span class="pill ${esc(String(o.status).replace(" ", "-"))}">${esc(o.status)}</span></div>
+      <div class="top"><b>₹${esc(o.total)} · ${o.mode === "online" ? "Online" : o.mode === "upi" ? "UPI" : "Cash on delivery"}</b><span class="pill ${esc(String(o.status).replace(" ", "-"))}">${esc(o.status)}</span></div>
       <small style="color:var(--muted)">${esc(when)} · Order code <b>${ocode(o.id)}</b></small>
       <div class="items">${(o.items || []).map(i => `${esc(i.name)} × ${esc(i.qty)}`).join("<br>")}</div>
       <div class="who"><b>${esc(o.name)}</b> · <a href="tel:${ph}">${esc(ph)}</a> · <a href="https://wa.me/91${ph}" target="_blank" rel="noopener">WhatsApp</a></div>
       <div class="addr">${esc(o.address)}</div>
       <small style="color:var(--muted)">${o.email ? "Account: " + esc(o.email) : "Guest order"}</small>
       ${o.paymentId ? `<small style="color:var(--muted)">Payment ID: ${esc(o.paymentId)}</small>` : ""}
+      ${o.utr ? `<div style="margin-top:6px;padding:8px;border-radius:8px;background:#fff3d6"><b>UPI transaction number: ${esc(o.utr)}</b><br><small>Check your bank or Paytm app for ₹${esc(o.total)} with this number, then tap the button.</small>${o.status === "payment pending" ? `<div class="row" style="margin-top:8px"><button class="btn green" onclick="payReceived('${o.id}')">Payment received</button></div>` : ""}</div>` : ""}
       <div class="row" style="margin-top:8px"><button class="btn sm green" onclick="openPack('${o.id}')">Scan to pack</button><button class="btn sm ghost" onclick="printSlip('${o.id}')">Print packing slip</button><button class="btn sm ghost" onclick="printSlip('${o.id}',true)">Preview slip</button></div>
       <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" style="width:auto;min-height:0;margin:0" ${o.pay === "paid" ? "checked" : ""} onchange="setPay('${o.id}',this.checked)"> Money received (mark paid)</label>
       <div class="row" style="margin-top:8px"><input id="tcour_${o.id}" placeholder="Courier (e.g. DTDC)" value="${esc(o.courier || "")}"><input id="tno_${o.id}" placeholder="Tracking number" value="${esc(o.trackingNo || "")}"></div>

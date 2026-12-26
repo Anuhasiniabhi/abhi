@@ -969,6 +969,7 @@ window.holdConfirm = msg => new Promise(res => {
   w.querySelector("[data-c]").onclick = () => { clearTimeout(t); w.remove(); res(false); };
   document.body.appendChild(w);
 });
+{ const _show = window.show; window.show = t => { _show(t); const bar = document.querySelector(".tabs"), b = bar && bar.querySelector(".tab.on"); if (b) bar.scrollTo({left: Math.max(0, b.offsetLeft - 40), behavior: "smooth"}); }; }
 window.tabScroll = d => { const t = document.querySelector(".tabs"); if (t) t.scrollBy({left: d * 220, behavior: "smooth"}); };
 window.printSlip = (id, pv) => {
   const o = ordersAll.find(x => x.id === id); if (!o) return;

@@ -1120,14 +1120,23 @@ const readQ = id => { const v = $("iq_" + id).value.trim(), n = Number(v); retur
 window.setQtyAdm = id => { const n = readQ(id); if (n === null) return alert("Type a whole number, 0 or more."); putQty(id, n); };
 window.addQtyAdm = id => { const n = readQ(id), p = products.find(x => x.id === id); if (n === null || n === 0) return alert("Type how many new pieces came in, then press Add."); putQty(id, (isNum(p.qty) ? p.qty : 0) + n); };
 /* stock goes down when an order is packed, and back up if a packed order is cancelled */
+const EMAILJS = {service: "service_q2w5ehv", template: "template_i0swz8t", key: "dUwOCrjTgQK5XSMk3"};
+function stockAlert(p) {
+  try {
+    fetch("https://api.emailjs.com/api/v1.0/email/send", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: {order_code: "OUT OF STOCK: " + (p.name || "product"), total: "-", pay: "-", name: "Stock alert", phone: "-", address: "-", items: (p.name || "A product") + " has run out of stock (0 left). Add more stock in admin, or it stays hidden as sold out.", link: location.href.split("?")[0]}})
+    }).catch(() => {});
+  } catch (e) {}
+}
 async function applyStock(o, status) {
   const out = ["packed", "shipped", "delivered"].includes(status), back = ["cancelled", "payment cancelled"].includes(status);
   if (!((out && o.stockCut !== true) || (back && o.stockCut === true))) return;
   try {
     for (const it of (o.items || [])) {
       const p = products.find(x => x.id === it.id); if (!p || !isNum(p.qty)) continue;
-      const n = Math.max(0, p.qty + (out ? -1 : 1) * Number(it.qty)); p.qty = n;
+      const was = p.qty, n = Math.max(0, p.qty + (out ? -1 : 1) * Number(it.qty)); p.qty = n;
       await updateDoc(doc(db, "products", p.id), {qty: n, stock: n > 0});
+      if (was > 0 && n === 0) stockAlert(p);
     }
     await updateDoc(doc(db, "orders", o.id), {stockCut: out});
   } catch (e) { alert("The order was saved, but the stock count could not be changed: " + (e.code || e.message)); }

@@ -990,12 +990,12 @@ window.holdConfirm = msg => window.__holdPass ? Promise.resolve(true) : new Prom
 });
 window.tabHint = () => {
   const bar = document.querySelector(".tabs"), on = bar && bar.querySelector(".tab.on"), l = document.querySelector(".tarr.l"), r = document.querySelector(".tarr.r"); if (!on || !l || !r) return;
-  const left = on.offsetLeft < bar.scrollLeft - 4, right = on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth + 4;
+  const br = bar.getBoundingClientRect(), or = on.getBoundingClientRect(), left = or.left < br.left - 4, right = or.right > br.right + 4;
   l.textContent = left ? "\u2039 " + on.textContent.replace(/\s*\(\d+\)/, "") : "\u2039"; r.textContent = right ? on.textContent.replace(/\s*\(\d+\)/, "") + " \u203a" : "\u203a";
   l.style.background = left ? "#b88a44" : ""; r.style.background = right ? "#b88a44" : "";
 };
 { const bar0 = document.querySelector(".tabs"); if (bar0) { bar0.addEventListener("scroll", () => window.tabHint()); setTimeout(window.tabHint, 300); } }
-{ const _show = window.show; window.show = t => { _show(t); const bar = document.querySelector(".tabs"), b = bar && bar.querySelector(".tab.on"); if (b) bar.scrollTo({left: Math.max(0, b.offsetLeft - 40), behavior: "smooth"}); setTimeout(window.tabHint, 350); }; }
+{ const _show = window.show; window.show = t => { _show(t); const bar = document.querySelector(".tabs"), b = bar && bar.querySelector(".tab.on"); if (b) bar.scrollTo({left: Math.max(0, bar.scrollLeft + (b.getBoundingClientRect().left - bar.getBoundingClientRect().left) - 6), behavior: "smooth"}); setTimeout(window.tabHint, 350); }; }
 window.tabScroll = d => { const t = document.querySelector(".tabs"); if (t) t.scrollBy({left: d * 220, behavior: "smooth"}); };
 window.printSlip = (id, pv) => {
   const o = ordersAll.find(x => x.id === id); if (!o) return;

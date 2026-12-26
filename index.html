@@ -194,7 +194,7 @@ a{color:var(--primary)}
         <label class="f" for="lcopies">Copies of each label</label><input id="lcopies" type="number" inputmode="numeric" value="1" min="1" max="20" style="max-width:120px">
         <div class="row" style="margin-top:8px"><button class="btn green" onclick="printLabels('new')">Make codes for products with no barcode and print</button><button class="btn ghost" onclick="printLabels('mine')">Print all my own codes again</button><button class="btn ghost" onclick="printLabels('all',null,true)">Preview labels</button></div>
         <div class="msg" id="lmsg"></div></div>
-      <div class="box"><h2>Your products</h2><div id="plist"></div></div>
+      <div class="box"><h2>Your products</h2><div id="bcsum" class="hint" style="margin-bottom:6px"></div><div id="bcf" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button type="button" class="btn sm" data-bc="all" onclick="bcSet('all')">All</button><button type="button" class="btn sm ghost" data-bc="shop" onclick="bcSet('shop')">Made by the shop</button><button type="button" class="btn sm ghost" data-bc="own" onclick="bcSet('own')">Scanned from product</button><button type="button" class="btn sm ghost" data-bc="none" onclick="bcSet('none')">No code</button></div><div id="plist"></div></div>
     </div>
 
     <!-- CATEGORIES -->
@@ -765,11 +765,19 @@ function drawReviews() {
     </div>`).join("") : `<div class="empty">No reviews yet.</div>`;
 }
 window.delReview = async id => { if (!await holdConfirm("Delete this review?")) return; try { await deleteDoc(doc(db, "reviews", id)); } catch (e) { alert("Could not delete. Check that you are logged in."); } };
+let bcFilter = "all";
+window.bcSet = k => { bcFilter = k; drawProducts(); };
+const bcKind = p => !p.barcode ? "none" : /^BF\d{5}$/.test(p.barcode) ? "shop" : "own";
+const bcTag = p => { const k = bcKind(p); return k === "shop" ? `<span style="background:#b88a44;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px">Shop-made code ${esc(p.barcode)}</span>` : k === "own" ? `<span style="background:#e9f2ea;color:#1f6b3a;border:1px solid #1f6b3a;border-radius:6px;padding:1px 7px;font-size:12px">Product's own code ${esc(p.barcode)}</span>` : `<span style="background:#fde8e8;color:#8a1f1f;border-radius:6px;padding:1px 7px;font-size:12px">No code</span>`; };
 function drawProducts() {
-  $("plist").innerHTML = products.length ? products.map(p => `
+  const cnt = {shop: 0, own: 0, none: 0}; products.forEach(p => cnt[bcKind(p)]++);
+  if ($("bcsum")) $("bcsum").textContent = "Made by the shop: " + cnt.shop + "  |  Scanned from the product: " + cnt.own + "  |  No code: " + cnt.none;
+  document.querySelectorAll("#bcf [data-bc]").forEach(b => b.classList.toggle("ghost", b.dataset.bc !== bcFilter));
+  const shown = bcFilter === "all" ? products : products.filter(p => bcKind(p) === bcFilter);
+  $("plist").innerHTML = products.length ? (shown.length ? shown : []).map(p => `
     <div class="item">
       <div class="th">${p.image ? `<img src="${esc(p.image)}" alt="">` : esc((p.name || "?").charAt(0).toUpperCase())}</div>
-      <div class="t"><b>${esc(p.name)}</b><small>${esc(p.cat)} · ₹${esc(p.price)} · ${Number.isFinite(p.qty) ? "Stock " + p.qty : "Stock not counted"} · ${hasSc(p) ? "Order code " + esc(p.scode) + " · " : ""}${p.barcode ? "Scan code " + esc(p.barcode) : "No barcode"}</small><br>
+      <div class="t"><b>${esc(p.name)}</b><small>${esc(p.cat)} · ₹${esc(p.price)} · ${Number.isFinite(p.qty) ? "Stock " + p.qty : "Stock not counted"} · ${hasSc(p) ? "Order code " + esc(p.scode) : ""}</small><br>${bcTag(p)}<br>
         <span class="pill ${p.stock === false ? "out" : "in"}">${p.stock === false ? "Out of stock" : "In stock"}</span></div>
       <div class="acts">
         <button class="btn sm green" onclick="toggleStock('${p.id}')">${p.stock === false ? "Mark in" : "Mark out"}</button>

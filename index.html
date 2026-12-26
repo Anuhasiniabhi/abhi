@@ -178,7 +178,7 @@ a{color:var(--primary)}
         <label class="f" for="pqty">Stock quantity (how many you have)</label><input id="pqty" type="number" inputmode="numeric" min="0" placeholder="Leave empty if you do not want to count">
         <label class="f" for="pprice">Selling price (₹)</label><input id="pprice" type="number" inputmode="numeric">
         <label class="f" for="pmrp">MRP (₹) – optional, shows the discount</label><input id="pmrp" type="number" inputmode="numeric">
-        <label class="f" for="pdesc">Description (optional)</label><textarea id="pdesc" rows="4" maxlength="600" placeholder="Material, size, colour, how to wear or care for it"></textarea>
+        <label class="f" for="pdesc">Description (optional)</label><div class="row" style="margin:4px 0"><button class="btn sm ghost" type="button" id="aiDescBtn" onclick="aiDesc()">Write with AI</button></div><div id="aiSug" style="display:none;margin:6px 0;padding:10px;border-radius:10px;border:1px solid #d8c9a8;background:#fffaf0"><div id="aiSugT" style="white-space:pre-wrap"></div><div class="row" style="margin-top:8px"><button class="btn sm green" type="button" onclick="aiUse()">&#10003; Use this</button><button class="btn sm ghost" type="button" onclick="aiDesc()">Ask again</button></div></div><textarea id="pdesc" rows="4" maxlength="600" placeholder="Material, size, colour, how to wear or care for it"></textarea>
         <label class="f" for="pcolors">Colours (optional) - type the colour names with a comma between them</label><input id="pcolors" maxlength="200" placeholder="Red, Green, Gold">
         <div class="hint">Leave empty if the product has only one colour. Customers pick one colour before ordering.</div>
         <label class="f" for="pphoto">Photo (best size: square, 1000 × 1000 pixels)</label><input id="pphoto" type="file" accept="image/*">
@@ -653,8 +653,33 @@ $("pmore").onchange = async e => {
 window.resetP = () => {
   editP_ = null; imgP = ""; moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; renderMore();
   ["pname", "pbar", "pqty", "pcat", "pprice", "pmrp", "pdesc", "pcolors", "pphoto"].forEach(i => $(i).value = "");
-  showPrev("pPrev", ""); $("pTitle").textContent = "Add product"; note("pmsg", "");
+  showPrev("pPrev", ""); { const sg = $("aiSug"); if (sg) sg.style.display = "none"; } $("pTitle").textContent = "Add product"; note("pmsg", "");
 };
+window.aiUse = () => { const g = window.__aiSug; if (!g) return; $("pdesc").value = g.desc; if (g.name && !$("pname").value.trim()) $("pname").value = g.name.slice(0, 80); $("aiSug").style.display = "none"; window.__aiSug = null; if (window.adminNote) window.adminNote("Added to the description."); };
+window.aiDesc = async () => {
+  const msg = t => { const m = $("pmsg"); if (m) m.textContent = t; if (window.adminNote) window.adminNote(t); };
+  const prev = $("pPrev"), file = $("pphoto").files && $("pphoto").files[0];
+  let src = prev && $("pPrevBox").style.display !== "none" && prev.src && prev.src.startsWith("data:") ? prev.src : (prev && $("pPrevBox").style.display !== "none" && prev.src ? prev.src : "");
+  if (!src && !file) return msg("Choose the product photo first, then press this button.");
+  const btn = $("aiDescBtn"); btn.disabled = true; msg("The AI is looking at the photo...");
+  try {
+    const img = new Image(); img.crossOrigin = "anonymous";
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src || URL.createObjectURL(file); });
+    const r = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    let q = .8, d = c.toDataURL("image/jpeg", q); while (d.length > 120000 && q > .3) { q -= .1; d = c.toDataURL("image/jpeg", q); }
+    const tok = await auth.currentUser.getIdToken();
+    const res = await fetch("https://spring-resonance-9e92.anuhasini2005.workers.dev/describe", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({idToken: tok, image: d, cat: $("pcat").value.trim(), name: $("pname").value.trim()})});
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok) return msg(j.error || "The AI could not write it. Please try again.");
+    window.__aiSug = {desc: j.desc.slice(0, 600), name: j.name || ""};
+    $("aiSugT").textContent = (j.name && !$("pname").value.trim() ? "Name: " + j.name + "\n" : "") + j.desc;
+    $("aiSug").style.display = "block";
+    msg("Read it. Press the tick to use it, or Ask again.");
+  } catch (e) { msg("Could not write it: " + (e.message || "please try again")); }
+  finally { btn.disabled = false; }
+};
+/* when a new photo is chosen and the description is empty, the AI writes it by itself */
+{ let last = ""; const pv = $("pPrev"); if (pv) new MutationObserver(() => { const u = pv.getAttribute("src") || ""; if (u && u !== last && u.startsWith("data:") && !$("pdesc").value.trim() && $("pPrevBox").style.display !== "none") { last = u; setTimeout(() => { if (!$("pdesc").value.trim()) window.aiDesc(); }, 400); } else if (!u) last = ""; }).observe(pv, {attributes: true, attributeFilter: ["src"]}); }
 window.saveProduct = async () => {
   const name = $("pname").value.replace(/\s+/g, " ").trim(), price = Number($("pprice").value), mrp = $("pmrp").value === "" ? 0 : Number($("pmrp").value);
   if (name.length < 2 || name.length > 80) return note("pmsg", "Product name must be 2 to 80 characters.");

@@ -307,6 +307,7 @@ a{color:var(--primary)}
         <div class="pkmsg" id="shmsg"></div></div>
       <div class="box"><div class="chips" id="ochips"></div>
         <div class="row" style="margin-top:8px"><input id="oq" placeholder="Search name, phone or order code" oninput="drawOrders()" autocomplete="off"><select id="osort" onchange="drawOrders()" aria-label="Sort orders"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div>
+        <div class="row" style="margin-top:8px"><button type="button" style="background:#8a1f1f;color:#fff;border-color:#8a1f1f" onclick="clearTestData()">Before launch: delete all test orders, accounts and visits</button></div>
       </div>
       <div id="olist"></div></div>
     <div id="fView" hidden>
@@ -1491,6 +1492,27 @@ function shipBoxHtml(o) {
     <div class="row" style="margin-top:6px"><button class="btn sm green" type="button" onclick="bookShip('${id}')">Hold to book courier</button></div>
     <small style="color:var(--muted)">Uses money from your Shiprocket wallet. Check the details first.</small></div>`;
 }
+window.clearTestData = async () => {
+  const cols = ["orders", "users", "vstats", "utrs", "notify", "interest", "reviews"];
+  const snaps = {}, counts = {};
+  for (const c of cols) { try { const s = await getDocs(collection(db, c)); snaps[c] = s.docs; counts[c] = s.docs.length; } catch (e) { snaps[c] = []; counts[c] = "?"; } }
+  const total = Object.values(counts).reduce((a, b) => a + (typeof b === "number" ? b : 0), 0);
+  if (!total) return alert("Nothing to delete — orders, accounts, visits, notify requests, wishlists and reviews are all already empty.");
+  const list = cols.map(c => `${c}: ${counts[c]}`).join("\n");
+  if (!confirm(`This permanently deletes everything below. This cannot be undone.\n\n${list}\n\nContinue?`)) return;
+  if (!confirm(`Last check — ${total} item(s) will be deleted forever, and real customers start completely fresh. Delete now?`)) return;
+  let done = 0, failed = 0;
+  for (const c of cols) {
+    const docs = snaps[c];
+    for (let i = 0; i < docs.length; i += 400) {
+      const chunk = docs.slice(i, i + 400);
+      const bw = writeBatch(db);
+      chunk.forEach(d => bw.delete(d.ref));
+      try { await bw.commit(); done += chunk.length; } catch (e) { failed += chunk.length; }
+    }
+  }
+  alert(`Done. Deleted: ${done}.` + (failed ? ` Could not delete: ${failed}. Try the button again for those.` : " Your shop is clean and ready for real customers."));
+};
 window.quickShip = id => {
   const o = ordersAll.find(x => x.id === id); if (!o) return;
   if (o.ship && o.ship.awb) return window.adminNote(`Order ${ocode(id)} already has a courier booked (AWB ${o.ship.awb}).`);

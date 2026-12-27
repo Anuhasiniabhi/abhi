@@ -146,7 +146,7 @@ a{color:var(--primary)}
       <b>Open a page:</b> "show new orders", "open inventory", "open offers"<br>
       For Tamil, pick தமிழ் and use the same words: பெயர், வகை, விலை, ஸ்டாக், சலுகை.</div></details>
   </div>
-  <header><h1>Shop Admin</h1><span style="display:flex;gap:8px"><button class="btn sm ghost" id="undoBtn" type="button" onclick="undoLast()" disabled style="opacity:.55">Undo</button><button class="btn sm ghost" onclick="logout()">Log out</button></span></header>
+  <header><h1>Shop Admin</h1><span style="display:flex;gap:8px"><button class="btn sm ghost" id="undoBtn" type="button" onclick="undoLast()" disabled style="opacity:.55">Undo</button><button class="btn sm ghost" type="button" onclick="downloadBackup()">Download backup</button><button class="btn sm ghost" onclick="logout()">Log out</button></span></header>
   <div class="wrap">
     <div class="tabw"><button class="tarr l" type="button" aria-label="Scroll tabs left" onclick="tabScroll(-1)">&#8249;</button><div class="tabs" role="tablist">
       <button class="tab on" id="tabP" onclick="show('p')">Products</button>
@@ -1491,6 +1491,15 @@ function shipBoxHtml(o) {
     <div class="row" style="margin-top:6px"><button class="btn sm green" type="button" onclick="bookShip('${id}')">Hold to book courier</button></div>
     <small style="color:var(--muted)">Uses money from your Shiprocket wallet. Check the details first.</small></div>`;
 }
+window.downloadBackup = async () => {
+  const extra = {};
+  for (const c of ["notify", "interest", "utrs"]) { try { extra[c] = (await getDocs(collection(db, c))).docs.map(d => ({id: d.id, ...d.data()})); } catch (e) { extra[c] = []; } }
+  const data = {savedAt: new Date().toISOString(), products, categories, banners, orders: ordersAll, accounts, reviews, ...extra};
+  const blob = new Blob([JSON.stringify(data, null, 1)], {type: "application/json"});
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = "bhagavan-backup-" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
 window.clearTestData = async () => {
   const cols = ["orders", "users", "vstats", "utrs", "notify", "interest", "reviews"];
   const snaps = {}, counts = {};

@@ -113,7 +113,8 @@ a{color:var(--primary)}
 .chd{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;background:#d4af37;border-radius:6px 0 0 0;cursor:nwse-resize}
 .cbox input[type=range]{width:100%;margin:14px 0 4px}
 .crow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.crow .btn{flex:1;min-width:120px}
-.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vt div{background:var(--soft);border-radius:12px;padding:12px}.vt b{display:block;font-size:24px}.vt span{font-size:12px;color:#6b5a50}.vbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}.vbars i{flex:1;background:#b88a44;border-radius:4px 4px 0 0;min-height:2px;position:relative}.vbars i em{position:absolute;top:-16px;left:0;right:0;text-align:center;font:11px Arial;font-style:normal;color:#444}.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{padding:7px 6px;border-bottom:1px solid #eadfcb;text-align:right}.vtab th:first-child,.vtab td:first-child{text-align:left}.vtab th{font-size:12px;color:#6b5a50}.vup{color:#1d7a3a;font-weight:700}.vdn{color:#b00020;font-weight:700}.vsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vsel button{padding:7px 14px;border-radius:18px;border:1px solid #b88a44;background:#fff;cursor:pointer;font-weight:700}.vsel button.on{background:#5b0f26;color:#fff;border-color:#5b0f26}.fu{border:1px solid #eadfcb;border-radius:12px;padding:12px;margin:10px 0}.fu .btn{margin-top:6px}button[onclick^="delP("],button[onclick^="delNotify("],button[onclick^="delReview("],button[onclick^="delC("],button[onclick^="delB("],button[onclick^="cleanCats("],button[onclick^="payReceived("]{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}button[onclick^="delP("]::after,button[onclick^="delNotify("]::after,button[onclick^="delReview("]::after,button[onclick^="delC("]::after,button[onclick^="delB("]::after,button[onclick^="cleanCats("]::after,button[onclick^="payReceived("]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.28);pointer-events:none}button.holding::after{width:100%!important;transition:width 1.2s linear}</style>
+.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vt div{background:var(--soft);border-radius:12px;padding:12px}.vt b{display:block;font-size:24px}.vt span{font-size:12px;color:#6b5a50}.vbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}.vbars i{flex:1;background:#b88a44;border-radius:4px 4px 0 0;min-height:2px;position:relative}.vbars i em{position:absolute;top:-16px;left:0;right:0;text-align:center;font:11px Arial;font-style:normal;color:#444}.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{padding:7px 6px;border-bottom:1px solid #eadfcb;text-align:right}.vtab th:first-child,.vtab td:first-child{text-align:left}.vtab th{font-size:12px;color:#6b5a50}.vup{color:#1d7a3a;font-weight:700}.vdn{color:#b00020;font-weight:700}.vsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vsel button{padding:7px 14px;border-radius:18px;border:1px solid #b88a44;background:#fff;cursor:pointer;font-weight:700}.vsel button.on{background:#5b0f26;color:#fff;border-color:#5b0f26}.fu{border:1px solid #eadfcb;border-radius:12px;padding:12px;margin:10px 0}.fu .btn{margin-top:6px}button[onclick^="delP("],button[onclick^="delNotify("],button[onclick^="delReview("],button[onclick^="delC("],button[onclick^="delB("],button[onclick^="cleanCats("],button[onclick^="payReceived("]{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}button[onclick^="delP("]::after,button[onclick^="delNotify("]::after,button[onclick^="delReview("]::after,button[onclick^="delC("]::after,button[onclick^="delB("]::after,button[onclick^="cleanCats("]::after,button[onclick^="payReceived("]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.28);pointer-events:none}button.holding::after{width:100%!important;transition:width 1.2s linear}
+.phtile{touch-action:none}.phtile.dragging{opacity:.5}.phgrab{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:14px;cursor:grab;z-index:2;touch-action:none;line-height:1}</style>
 </head>
 <body>
 
@@ -599,7 +600,7 @@ $("corig").onclick = () => { // whole picture, original shape, no frame
   const up = () => { m = null; }; rc.addEventListener("pointerup", up); rc.addEventListener("pointercancel", up);
   addEventListener("resize", () => { if (cz) { const o = cz.k; cLayout(); const q = o / cz.k; cRect({x: cz.r.x * q, y: cz.r.y * q, w: cz.r.w * q}); } });
 })();
-const setImg = {P: d => { window.__rmMain = false; imgP = d; showPrev("pPrev", d); }, C: d => { imgC = d; showPrev("cPrev", d); }, B: d => { imgB = d; showPrev("bPrev", d); }};
+const setImg = {P: d => { window.__rmMain = false; imgP = d; showPrev("pPrev", d); renderMore(); }, C: d => { imgC = d; showPrev("cPrev", d); }, B: d => { imgB = d; showPrev("bPrev", d); }};
 function pickPhoto(input, kind) {
   const f = input.files[0]; if (!f) return; const u = URL.createObjectURL(f);
   return openCrop(u, kind, setImg[kind]);
@@ -625,10 +626,58 @@ function fillCats() {
 /* ---------- more photos + colour photos ---------- */
 let moreImgs = [], cmapSel = {};
 const colorNames = () => [...new Set(($("pcolors").value || "").split(/[,;\n]/).map(x => x.trim().replace(/\s+/g, " ").slice(0, 24)).filter(Boolean))].slice(0, 12).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+function curMainSrc() { const pv = $("pPrev"); return pv && $("pPrevBox").style.display !== "none" ? (pv.getAttribute("src") || "") : ""; }
 function renderMore() {
-  $("pmoreList").innerHTML = moreImgs.map((d, i) => `<div style="display:inline-block;margin:4px;text-align:center;position:relative"><img src="${d}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;display:block"><button type="button" aria-label="Remove photo ${i + 2}" title="Remove this photo" style="position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#8a1f1f;color:#fff;font:700 16px/1 Arial;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 2px 6px #0006" onclick="delMore(${i})">&times;</button><div class="hint" style="margin:2px 0">Photo ${i + 2}</div></div>`).join("");
+  const main = curMainSrc(), hasMain = !!main, all = (hasMain ? [main] : []).concat(moreImgs);
+  $("pmoreList").innerHTML = all.map((d, i) => {
+    const isMain = hasMain && i === 0, moreIdx = hasMain ? i - 1 : i;
+    const label = isMain ? "Main photo" : "Photo " + (moreIdx + 2);
+    const delBtn = isMain ? "" : `<button type="button" aria-label="Remove ${label}" title="Remove this photo" style="position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#8a1f1f;color:#fff;font:700 16px/1 Arial;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 2px 6px #0006" onclick="delMore(${moreIdx})">&times;</button>`;
+    return `<div class="phtile" style="display:inline-block;margin:4px;text-align:center;position:relative"><span class="phgrab" title="Drag to reorder">⠿</span><img src="${d}" style="width:84px;height:84px;object-fit:cover;border-radius:8px;display:block;pointer-events:none">${delBtn}<div class="hint" style="margin:2px 0">${label}</div></div>`;
+  }).join("");
   renderCmap();
 }
+/* ---------- drag to reorder a product's photos (main photo included) ---------- */
+let phDrag = null;
+function phCommit(newAll) {
+  const oldMain = curMainSrc(), oldAll = (oldMain ? [oldMain] : []).concat(moreImgs), colorToSrc = {};
+  colorNames().forEach(c => { colorToSrc[c] = oldAll[cmapSel[c] || 0] || oldAll[0] || ""; });
+  imgP = newAll[0] || ""; moreImgs = newAll.slice(1);
+  if (!imgP && editP_) window.__rmMain = true; else if (imgP) window.__rmMain = false;
+  showPrev("pPrev", imgP);
+  for (const k in cmapSel) delete cmapSel[k];
+  colorNames().forEach(c => { const idx = newAll.indexOf(colorToSrc[c]); cmapSel[c] = idx > 0 ? idx : 0; });
+  renderMore();
+  if (window.adminNote) window.adminNote("Photo order changed. Save the product to keep it.");
+}
+function phMove(e) {
+  if (!phDrag) return;
+  const list = $("pmoreList"); let closest = null, best = Infinity, after = false;
+  list.querySelectorAll(".phtile").forEach(el => {
+    if (el === phDrag) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+    if (d < best) { best = d; closest = el; after = e.clientX > cx; }
+  });
+  if (closest) { if (after) closest.after(phDrag); else closest.before(phDrag); }
+}
+function phEnd() {
+  if (!phDrag) return;
+  phDrag.classList.remove("dragging");
+  document.removeEventListener("pointermove", phMove);
+  document.removeEventListener("pointerup", phEnd);
+  const newAll = [...$("pmoreList").querySelectorAll(".phtile img")].map(im => im.getAttribute("src"));
+  phDrag = null;
+  phCommit(newAll);
+}
+$("pmoreList").addEventListener("pointerdown", e => {
+  const grab = e.target.closest(".phgrab"); if (!grab) return;
+  const tile = grab.closest(".phtile"); if (!tile) return;
+  e.preventDefault(); phDrag = tile; tile.classList.add("dragging");
+  try { tile.setPointerCapture(e.pointerId); } catch (e2) {}
+  document.addEventListener("pointermove", phMove);
+  document.addEventListener("pointerup", phEnd);
+});
 function renderCmap() {
   const cs = colorNames(), n = moreImgs.length;
   if (!cs.length || !n) { $("pcmap").innerHTML = cs.length ? `<div class="hint">Add more photos above to link a photo to each colour.</div>` : ""; return; }
@@ -636,7 +685,7 @@ function renderCmap() {
 }
 window.cmapSel = cmapSel;
 window.__rmMain = false;
-window.rmMain = () => { imgP = ""; showPrev("pPrev", ""); $("pphoto").value = ""; if (editP_) window.__rmMain = true; const sg = $("aiSug"); if (sg) sg.style.display = "none"; if (window.adminNote) window.adminNote("Photo removed. Save the product to keep this change."); };
+window.rmMain = () => { imgP = ""; showPrev("pPrev", ""); $("pphoto").value = ""; if (editP_) window.__rmMain = true; const sg = $("aiSug"); if (sg) sg.style.display = "none"; renderMore(); if (window.adminNote) window.adminNote("Photo removed. Save the product to keep this change."); };
 window.delMore = i => { moreImgs.splice(i, 1); for (const k in cmapSel) { if (cmapSel[k] === i + 1) cmapSel[k] = 0; else if (cmapSel[k] > i + 1) cmapSel[k]--; } renderMore(); };
 $("pcolors").addEventListener("input", renderCmap);
 $("pmore").onchange = async e => {

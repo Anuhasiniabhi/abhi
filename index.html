@@ -1168,9 +1168,11 @@ async function applyStock(o, status) {
   if (!((out && o.stockCut !== true) || (back && o.stockCut === true))) return;
   try {
     for (const it of (o.items || [])) {
-      const p = products.find(x => x.id === it.id); if (!p || !isNum(p.qty)) continue;
+      const p = products.find(x => x.id === it.id); if (!p) continue;
+      const sold = Math.max(0, (Number(p.sold) || 0) + (out ? 1 : -1) * (Number(it.qty) || 0)); p.sold = sold;
+      if (!isNum(p.qty)) { await updateDoc(doc(db, "products", p.id), {sold}); continue; }
       const was = p.qty, n = Math.max(0, p.qty + (out ? -1 : 1) * Number(it.qty)); p.qty = n;
-      await updateDoc(doc(db, "products", p.id), {qty: n, stock: n > 0});
+      await updateDoc(doc(db, "products", p.id), {qty: n, stock: n > 0, sold});
       if (was > 0 && n === 0) stockAlert(p);
     }
     await updateDoc(doc(db, "orders", o.id), {stockCut: out});

@@ -306,7 +306,9 @@ a{color:var(--primary)}
         <div class="cambox" id="camS" hidden></div>
         <div class="pkmsg" id="shmsg"></div></div>
       <div class="box"><div class="chips" id="ochips"></div>
-        <div class="row" style="margin-top:8px"><input id="oq" placeholder="Search name, phone or order code" oninput="drawOrders()" autocomplete="off"><select id="osort" onchange="drawOrders()" aria-label="Sort orders"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div></div>
+        <div class="row" style="margin-top:8px"><input id="oq" placeholder="Search name, phone or order code" oninput="drawOrders()" autocomplete="off"><select id="osort" onchange="drawOrders()" aria-label="Sort orders"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div>
+        <div class="row" style="margin-top:8px"><button type="button" onclick="fixOldUtrs()">Protect old transaction numbers</button></div>
+      </div>
       <div id="olist"></div></div>
     <div id="fView" hidden>
       <div class="box"><h2>Offers</h2><p class="hint">Only the products you add here appear when a customer taps <b>Offers</b> in the shop. Type an offer price to cut the price: the old price is kept as the crossed-out MRP, so customers see the discount.</p>
@@ -336,7 +338,7 @@ a{color:var(--primary)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, doc, serverTimestamp, query, orderBy, where, getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, doc, serverTimestamp, query, orderBy, where, getDocs, writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== PASTE THE SAME FIREBASE CONFIG AS index.html ===== */
 const firebaseConfig = {
@@ -1384,6 +1386,24 @@ function newOrderPop(o) {
 /* ---------- orders ---------- */
 const STATUSES = ["new", "payment pending", "paid", "cancel requested", "packed", "shipped", "delivered", "cancelled", "payment cancelled"];
 window.setStatus = async (id, v) => { try { await updateDoc(doc(db, "orders", id), {status: v}); } catch (e) { return alert("Could not update: " + (e.code || e.message)); } const o = ordersAll.find(x => x.id === id); if (o) await applyStock(o, v); };
+window.fixOldUtrs = async () => {
+  const withUtr = ordersAll.filter(o => o.utr && /^\d{12}$/.test(o.utr));
+  if (!withUtr.length) return alert("No past orders with a transaction number found.");
+  if (!confirm(`This will protect ${withUtr.length} past transaction number(s) so they can't be reused. Continue?`)) return;
+  let done = 0, skipped = 0, failed = 0;
+  for (let i = 0; i < withUtr.length; i += 400) {
+    const chunk = withUtr.slice(i, i + 400);
+    const bw = writeBatch(db);
+    let any = false;
+    for (const o of chunk) {
+      try { if ((await getDoc(doc(db, "utrs", o.utr))).exists()) { skipped++; continue; } } catch (e) { failed++; continue; }
+      bw.set(doc(db, "utrs", o.utr), {uid: o.uid || "", createdAt: serverTimestamp()});
+      any = true; done++;
+    }
+    if (any) { try { await bw.commit(); } catch (e) { failed += chunk.length; done -= chunk.length; } }
+  }
+  alert(`Done. Newly protected: ${done}. Already protected: ${skipped}.` + (failed ? ` Could not protect: ${failed}.` : ""));
+};
 window.payReceived = async id => {
   const o = ordersAll.find(x => x.id === id); if (!o) return;
   if (!window.__holdPass && !confirm("Did you see ₹" + o.total + " in your bank or Paytm app for this order (number " + (o.utr || "") + ")?\n\nOK marks the order as paid.")) return;

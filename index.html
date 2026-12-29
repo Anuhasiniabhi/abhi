@@ -380,6 +380,7 @@ let rewardCards = [], rewardReqs = [];
 let editP_ = null, editC_ = null, editB_ = null;
 let imgP = "", imgC = "", imgB = "";
 let unsubs = [];
+let tabRestored = false;
 const note = (id, text, ok) => { $(id).textContent = text; $(id).className = "msg" + (ok ? " ok" : ""); };
 const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0);
 
@@ -397,6 +398,7 @@ onAuthStateChanged(auth, user => {
   $("appView").hidden = !user;
   unsubs.forEach(u => u()); unsubs = [];
   if (!user) return;
+  if (!tabRestored) { tabRestored = true; try { const saved = localStorage.getItem("adminTab"); if (saved && saved !== "p" && !new URLSearchParams(location.search).get("order")) show(saved); } catch (e) {} }
   const err = () => {};
   unsubs.push(onSnapshot(collection(db, "products"), s => {
     products = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
@@ -547,6 +549,7 @@ window.show = t => {
   [["p","pView","tabP"],["f","fView","tabF"],["i","iView","tabI"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"],["v","vView","tabV"],["g","gView","tabG"],["w","wView","tabW"],["k","kView","tabK"]].forEach(([k, v, b]) => {
     $(v).hidden = t !== k; $(b).classList.toggle("on", t === k);
   });
+  try { localStorage.setItem("adminTab", t); } catch (e) {}
 };
 
 /* ---------- photo helper: resize and crop so documents stay small ---------- */

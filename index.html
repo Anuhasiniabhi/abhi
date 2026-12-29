@@ -113,7 +113,7 @@ a{color:var(--primary)}
 .chd{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;background:#d4af37;border-radius:6px 0 0 0;cursor:nwse-resize}
 .cbox input[type=range]{width:100%;margin:14px 0 4px}
 .crow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.crow .btn{flex:1;min-width:120px}
-.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vt div{background:var(--soft);border-radius:12px;padding:12px}.vt b{display:block;font-size:24px}.vt span{font-size:12px;color:#6b5a50}.vbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}.vbars i{flex:1;background:#b88a44;border-radius:4px 4px 0 0;min-height:2px;position:relative}.vbars i em{position:absolute;top:-16px;left:0;right:0;text-align:center;font:11px Arial;font-style:normal;color:#444}.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{padding:7px 6px;border-bottom:1px solid #eadfcb;text-align:right}.vtab th:first-child,.vtab td:first-child{text-align:left}.vtab th{font-size:12px;color:#6b5a50}.vup{color:#1d7a3a;font-weight:700}.vdn{color:#b00020;font-weight:700}.vsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vsel button{padding:7px 14px;border-radius:18px;border:1px solid #b88a44;background:#fff;cursor:pointer;font-weight:700}.vsel button.on{background:#5b0f26;color:#fff;border-color:#5b0f26}.fu{border:1px solid #eadfcb;border-radius:12px;padding:12px;margin:10px 0}.fu .btn{margin-top:6px}button[onclick^="delP("],button[onclick^="delNotify("],button[onclick^="delReview("],button[onclick^="delC("],button[onclick^="delB("],button[onclick^="cleanCats("],button[onclick^="payReceived("]{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}button[onclick^="delP("]::after,button[onclick^="delNotify("]::after,button[onclick^="delReview("]::after,button[onclick^="delC("]::after,button[onclick^="delB("]::after,button[onclick^="cleanCats("]::after,button[onclick^="payReceived("]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.28);pointer-events:none}button.holding::after{width:100%!important;transition:width 1.2s linear}
+.vt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.vt div{background:var(--soft);border-radius:12px;padding:12px}.vt b{display:block;font-size:24px}.vt span{font-size:12px;color:#6b5a50}.vbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:10px 0 4px}.vbars i{flex:1;background:#b88a44;border-radius:4px 4px 0 0;min-height:2px;position:relative}.vbars i em{position:absolute;top:-16px;left:0;right:0;text-align:center;font:11px Arial;font-style:normal;color:#444}.vtab{width:100%;border-collapse:collapse;font-size:14px}.vtab th,.vtab td{padding:7px 6px;border-bottom:1px solid #eadfcb;text-align:right}.vtab th:first-child,.vtab td:first-child{text-align:left}.vtab th{font-size:12px;color:#6b5a50}.vup{color:#1d7a3a;font-weight:700}.vdn{color:#b00020;font-weight:700}.vsel{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vsel button{padding:7px 14px;border-radius:18px;border:1px solid #b88a44;background:#fff;cursor:pointer;font-weight:700}.vsel button.on{background:#5b0f26;color:#fff;border-color:#5b0f26}.fu{border:1px solid #eadfcb;border-radius:12px;padding:12px;margin:10px 0}.fu .btn{margin-top:6px}button[onclick^="delP("],button[onclick^="delNotify("],button[onclick^="delReview("],button[onclick^="delC("],button[onclick^="delB("],button[onclick^="cleanCats("],button[onclick^="payReceived("],button[onclick^="approveReq("],button[onclick^="denyReq("],button[onclick^="bumpVisit("],button[onclick^="giveCredit("]{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}button[onclick^="delP("]::after,button[onclick^="delNotify("]::after,button[onclick^="delReview("]::after,button[onclick^="delC("]::after,button[onclick^="delB("]::after,button[onclick^="cleanCats("]::after,button[onclick^="payReceived("]::after,button[onclick^="approveReq("]::after,button[onclick^="denyReq("]::after,button[onclick^="bumpVisit("]::after,button[onclick^="giveCredit("]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.28);pointer-events:none}button.holding::after{width:100%!important;transition:width 1.2s linear}
 .phtile{touch-action:none}.phtile.dragging{opacity:.5}.phgrab{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:14px;cursor:grab;z-index:2;touch-action:none;line-height:1}</style>
 </head>
 <body>
@@ -160,6 +160,7 @@ a{color:var(--primary)}
       <button class="tab" id="tabV" onclick="show('v')">Visitors</button>
       <button class="tab" id="tabG" onclick="show('g')">Insights</button>
       <button class="tab" id="tabW" onclick="show('w')">Follow-ups</button>
+      <button class="tab" id="tabK" onclick="show('k')">Reward Card <span id="rewardCount"></span></button>
     </div><button class="tarr r" type="button" aria-label="Scroll tabs right" onclick="tabScroll(1)">&#8250;</button></div>
 
     <!-- PRODUCTS -->
@@ -282,6 +283,24 @@ a{color:var(--primary)}
         <div id="wlist"></div>
       </div>
     </div>
+    <div id="kView" hidden>
+      <div class="box">
+        <h2>"I'm here" requests</h2>
+        <p class="hint">A customer taps this on her Reward Card page when her bill is ready. Check the bill is ₹200 or more, then press and hold Approve. The visit before the 6th gives a stamp; the 6th approval gives the gift and starts her card fresh for the next round.</p>
+        <div id="rqlist"></div>
+      </div>
+      <div class="box">
+        <h2>Issue a new Reward Card</h2>
+        <p class="hint">Only for customers who have logged in at least once. Search by name or email, then create her card.</p>
+        <input id="kqNew" placeholder="Search name or email" oninput="drawRewardPick()" autocomplete="off">
+        <div id="kpicklist"></div>
+      </div>
+      <div class="box">
+        <h2>All Reward Cards</h2>
+        <input id="kq" placeholder="Search name, email or code" oninput="drawRewardCards()" autocomplete="off">
+        <div id="klist"></div>
+      </div>
+    </div>
 
     <!-- ORDERS -->
     <div id="rView" hidden><div class="box"><h2>Customer reviews</h2><div class="hint">Remove any review that is rude or not true.</div><div id="rlist"></div></div><div class="box"><h2>Stock requests</h2><div class="hint">Customers who asked to be told when a sold-out product is back. Message them on WhatsApp, then delete the request.</div><div id="nlist"></div></div></div>
@@ -337,7 +356,7 @@ a{color:var(--primary)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, doc, serverTimestamp, query, orderBy, where, getDocs, writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, doc, serverTimestamp, query, orderBy, where, getDocs, writeBatch, increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== PASTE THE SAME FIREBASE CONFIG AS index.html ===== */
 const firebaseConfig = {
@@ -357,6 +376,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ordersSeen = false;
 let products = [], categories = [], banners = [], ordersAll = [], accounts = [], reviews = [];
+let rewardCards = [], rewardReqs = [];
 let editP_ = null, editC_ = null, editB_ = null;
 let imgP = "", imgC = "", imgB = "";
 let unsubs = [];
@@ -406,8 +426,16 @@ onAuthStateChanged(auth, user => {
   }, () => { $("rlist").innerHTML = `<div class="empty">Cannot read reviews. Update the Firestore rules, then refresh.</div>`; }));
   unsubs.push(onSnapshot(collection(db, "users"), s => {
     accounts = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (y.lastLogin?.seconds || 0) - (x.lastLogin?.seconds || 0));
-    drawAccounts();
+    drawAccounts(); drawRewardPick();
   }, () => { $("alist").innerHTML = `<div class="empty">Cannot read accounts. Update the Firestore rules (see the setup note), then refresh.</div>`; }));
+  unsubs.push(onSnapshot(collection(db, "rewards"), s => {
+    rewardCards = s.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (x.name || "").localeCompare(y.name || ""));
+    drawRewardCards(); drawRewardPick(); drawRewardReqs();
+  }, () => { $("klist").innerHTML = `<div class="empty">Cannot read Reward Cards. Update the Firestore rules, then refresh.</div>`; }));
+  unsubs.push(onSnapshot(collection(db, "rewardRequests"), s => {
+    rewardReqs = s.docs.map(d => ({id: d.id, ...d.data()})).filter(r => r.status === "pending").sort((x, y) => (x.createdAt?.seconds || 0) - (y.createdAt?.seconds || 0));
+    drawRewardReqs();
+  }, () => { $("rqlist").innerHTML = `<div class="empty">Cannot read requests. Update the Firestore rules, then refresh.</div>`; }));
 });
 
 
@@ -516,7 +544,7 @@ window.sendFollow = uid => {
 window.show = t => {
   if (t === "v" || t === "g") loadStats(false);
   if (t === "w") loadFollow(false);
-  [["p","pView","tabP"],["f","fView","tabF"],["i","iView","tabI"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"],["v","vView","tabV"],["g","gView","tabG"],["w","wView","tabW"]].forEach(([k, v, b]) => {
+  [["p","pView","tabP"],["f","fView","tabF"],["i","iView","tabI"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"],["v","vView","tabV"],["g","gView","tabG"],["w","wView","tabW"],["k","kView","tabK"]].forEach(([k, v, b]) => {
     $(v).hidden = t !== k; $(b).classList.toggle("on", t === k);
   });
 };
@@ -998,6 +1026,110 @@ function drawAccounts() {
   $("alist").innerHTML = accounts.length ? accounts.map(u => `<div class="item"><div class="th round">${esc((u.name || u.email || "?").charAt(0).toUpperCase())}</div><div class="t"><b>${esc(u.name || "No name")}</b><small>${esc(u.email)}${u.lastLogin?.seconds ? " · last login " + esc(whenOf({createdAt: u.lastLogin})) : ""}</small></div></div>`).join("") : `<div class="empty">No one has logged in yet.</div>`;
 }
 
+/* ---------- Reward Card ---------- */
+const REWARD_PHONE_DOMAIN = "phone.bhagavanstore.in";
+const rewardTiers = round => round === 1 ? [200, 150, 100] : round === 2 ? [150, 100] : round === 3 ? [100] : [];
+const acctLabel = u => (u.email || "").toLowerCase().endsWith("@" + REWARD_PHONE_DOMAIN) ? "Phone " + (u.email || "").split("@")[0] : (u.email || "");
+function rewardGenCode() {
+  const used = new Set(rewardCards.map(c => c.code));
+  let code;
+  do { code = "BHG" + String(Math.floor(1000 + Math.random() * 9000)); } while (used.has(code));
+  return code;
+}
+function rewardStampsHtml(c) {
+  const visits = Math.max(0, Math.min(5, Number(c.visits) || 0));
+  let s = "";
+  for (let n = 1; n <= 5; n++) s += n <= visits ? "●" : "○";
+  return s + (c.giftClaimed ? " 🎁" : "");
+}
+window.drawRewardCards = function drawRewardCards() {
+  const q = ($("kq")?.value || "").trim().toLowerCase();
+  const list = rewardCards.filter(c => !q || (c.name || "").toLowerCase().includes(q) || (c.email || "").toLowerCase().includes(q) || (c.code || "").toLowerCase().includes(q));
+  $("klist").innerHTML = list.length ? list.map(c => {
+    const credit = Math.max(0, Number(c.creditEarned || 0) - Number(c.creditUsed || 0));
+    const round = Number(c.round || 1);
+    const tiers = rewardTiers(round);
+    const nextTier = tiers[Number(c.referralsThisRound || 0)];
+    return `<div class="item" style="flex-direction:column;align-items:stretch">
+      <div class="t"><b>${esc(c.name || "Member")}</b><small>${esc(acctLabel(c))} · code ${esc(c.code || "—")} · round ${round}</small></div>
+      <div style="font-size:18px;margin:6px 0">${rewardStampsHtml(c)}</div>
+      <div class="hint">Credit: ₹${credit}${c.giftsClaimed ? " · gifts given: " + c.giftsClaimed : ""}</div>
+      <div class="acts" style="margin-top:6px;flex-wrap:wrap;gap:6px">
+        <button class="btn sm ghost" onclick="bumpVisit('${esc(c.id)}',-1)">−1 visit</button>
+        <button class="btn sm ghost" onclick="bumpVisit('${esc(c.id)}',1)">+1 visit</button>
+        ${nextTier ? `<button class="btn sm" onclick="giveCredit('${esc(c.id)}')">Credit ₹${nextTier} referral</button>` : `<span class="hint">No referral tier left this round</span>`}
+      </div>
+    </div>`;
+  }).join("") : `<div class="empty">No Reward Cards yet.</div>`;
+}
+window.drawRewardPick = function drawRewardPick() {
+  const box = $("kpicklist"); if (!box) return;
+  const q = ($("kqNew")?.value || "").trim().toLowerCase();
+  if (!q) { box.innerHTML = ""; return; }
+  const haveCard = new Set(rewardCards.map(c => c.id));
+  const list = accounts.filter(u => !haveCard.has(u.id) && ((u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))).slice(0, 8);
+  box.innerHTML = list.length ? list.map(u => `<div class="item"><div class="t"><b>${esc(u.name || "No name")}</b><small>${esc(acctLabel(u))}</small></div><div class="acts"><button class="btn sm" onclick="issueCard('${esc(u.id)}')">Create card</button></div></div>`).join("") : `<div class="empty">No match, or she already has a card.</div>`;
+}
+window.issueCard = async uid => {
+  if (rewardCards.some(c => c.id === uid)) return alert("She already has a Reward Card.");
+  const u = accounts.find(a => a.id === uid); if (!u) return;
+  const code = rewardGenCode();
+  try {
+    await setDoc(doc(db, "rewards", uid), {name: u.name || "", email: u.email || "", visits: 0, giftClaimed: false, giftsClaimed: 0, round: 1, referralsThisRound: 0, code, creditEarned: 0, creditUsed: 0, createdAt: serverTimestamp()});
+    await setDoc(doc(db, "rewardCodes", code), {uid});
+    $("kqNew").value = ""; drawRewardPick();
+  } catch (e) { alert("Could not create: " + (e.code || e.message)); }
+};
+function rewardApplyVisit(c, delta) {
+  let visits = Math.max(0, Math.min(5, Number(c.visits) || 0));
+  let giftClaimed = !!c.giftClaimed, round = Number(c.round || 1), giftsClaimed = Number(c.giftsClaimed || 0), referralsThisRound = Number(c.referralsThisRound || 0);
+  if (delta > 0) {
+    if (visits >= 5) { giftClaimed = true; giftsClaimed += 1; visits = 0; round += 1; referralsThisRound = 0; }
+    else { visits += 1; giftClaimed = false; }
+  } else if (delta < 0) {
+    visits = Math.max(0, visits - 1); giftClaimed = false;
+  }
+  return {visits, giftClaimed, round, giftsClaimed, referralsThisRound};
+}
+window.bumpVisit = async (uid, delta) => {
+  if (!window.__holdPass && !confirm((delta > 0 ? "Add" : "Remove") + " one visit for this card?")) return;
+  const c = rewardCards.find(x => x.id === uid); if (!c) return;
+  const next = rewardApplyVisit(c, delta);
+  try { await updateDoc(doc(db, "rewards", uid), next); } catch (e) { alert("Could not update: " + (e.code || e.message)); }
+};
+window.giveCredit = async uid => {
+  const c = rewardCards.find(x => x.id === uid); if (!c) return;
+  const tiers = rewardTiers(Number(c.round || 1)); const idx = Number(c.referralsThisRound || 0); const amt = tiers[idx];
+  if (!amt) return;
+  if (!window.__holdPass && !confirm("Credit ₹" + amt + " to " + (c.name || "this member") + " for a referral?")) return;
+  try { await updateDoc(doc(db, "rewards", uid), {creditEarned: increment(amt), referralsThisRound: increment(1)}); } catch (e) { alert("Could not update: " + (e.code || e.message)); }
+};
+function drawRewardReqs() {
+  $("rewardCount").textContent = rewardReqs.length ? "(" + rewardReqs.length + ")" : "";
+  $("rqlist").innerHTML = rewardReqs.length ? rewardReqs.map(r => {
+    const c = rewardCards.find(x => x.id === r.uid);
+    const willGift = c && Math.max(0, Math.min(5, Number(c.visits) || 0)) >= 5;
+    return `<div class="item"><div class="t"><b>${esc(r.name || "Member")}</b><small>code ${esc(r.code || "—")}${c ? " · visits so far " + Math.min(5, Number(c.visits) || 0) + (willGift ? " · this approval gives the gift" : "") : " · no card found"}</small></div>
+      <div class="acts"><button class="btn sm red" onclick="denyReq('${esc(r.id)}')">Deny</button><button class="btn sm" onclick="approveReq('${esc(r.id)}')" ${c ? "" : "disabled"}>Approve</button></div></div>`;
+  }).join("") : `<div class="empty">No requests waiting.</div>`;
+}
+window.denyReq = async id => {
+  if (!window.__holdPass && !confirm("Deny this request?")) return;
+  try { await deleteDoc(doc(db, "rewardRequests", id)); } catch (e) {}
+};
+window.approveReq = async id => {
+  const r = rewardReqs.find(x => x.id === id); if (!r) return;
+  const c = rewardCards.find(x => x.id === r.uid); if (!c) return alert("No Reward Card found for her yet. Issue one first.");
+  const next = rewardApplyVisit(c, 1);
+  if (!window.__holdPass && !confirm(next.giftClaimed ? "Give the gift and start her card fresh for round " + next.round + "?" : "Tick visit " + next.visits + " of 5 for " + (c.name || "this member") + "?")) return;
+  try {
+    const bw = writeBatch(db);
+    bw.update(doc(db, "rewards", r.uid), next);
+    bw.delete(doc(db, "rewardRequests", id));
+    await bw.commit();
+  } catch (e) { alert("Could not update: " + (e.code || e.message)); }
+};
+
 
 /* ---------- barcodes, labels, scan to pack ---------- */
 const C128 = "212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
@@ -1040,7 +1172,7 @@ window.printLabels = async (mode, id, pv) => {
 const orderByCode = c => { const k = String(c).trim().replace(/^(?:SBA|BFO)-/i, "").toUpperCase(); return k.length >= 4 ? ordersAll.find(o => o.id.slice(0, k.length).toUpperCase() === k) : null; };
 window.scanOrderBox = () => { const v = $("oscan").value.trim(); $("oscan").value = ""; if (!v) return; const o = orderByCode(v); if (!o) { beep(false); return note("omsg", "No order found for: " + v); } note("omsg", ""); openPack(o.id); };
 /* press-and-hold directly on the button, no popup, for every delete and for "Payment received" */
-const HOLD_FN = ["delP", "delNotify", "delReview", "delC", "delB", "cleanCats", "payReceived", "bookShip"];
+const HOLD_FN = ["delP", "delNotify", "delReview", "delC", "delB", "cleanCats", "payReceived", "bookShip", "approveReq", "denyReq", "bumpVisit", "giveCredit"];
 const HOLD_SEL = HOLD_FN.map(n => 'button[onclick^="' + n + '("]').join(",");
 let hT = null, hB = null;
 const hStop = () => { clearTimeout(hT); hT = null; if (hB) hB.classList.remove("holding"); hB = null; };

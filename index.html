@@ -793,8 +793,9 @@ $("pmore").onchange = async e => {
   for (const f of files) {
     try {
       const u = URL.createObjectURL(f), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
-      const r = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
-      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); removeStarMark(c); addWatermark(c);
+      const side = Math.min(im.naturalWidth, im.naturalHeight), sx = (im.naturalWidth - side) / 2, sy = (im.naturalHeight - side) / 2;
+      const r = Math.min(1, 1200 / side), c = document.createElement("canvas"); c.width = c.height = Math.round(side * r);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, sx, sy, side, side, 0, 0, c.width, c.height); removeStarMark(c); addWatermark(c);
       let q = .85, d = c.toDataURL("image/jpeg", q); while (d.length > 180000 && q > .35) { q -= .06; d = c.toDataURL("image/jpeg", q); }
       moreImgs.push(d); URL.revokeObjectURL(u);
     } catch (x) { alert("One photo could not be opened."); }

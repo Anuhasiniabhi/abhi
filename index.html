@@ -236,6 +236,7 @@ a{color:var(--primary)}
         <label class="f" for="corder">Position (1 shows first)</label><input id="corder" type="number" inputmode="numeric" placeholder="1">
         <label class="f" for="cphoto">Category picture</label><input id="cphoto" type="file" accept="image/*">
         <img id="cPrev" class="preview sq" alt=""><button type="button" class="ebtn" id="cEdit" onclick="reCrop('C')">Edit photo (move / zoom / crop)</button>
+        <label class="pchk" for="chidden"><input id="chidden" type="checkbox"> Hide this category from the shop (customers won't see it; products keep it)</label>
         <div class="row"><button class="btn green" onclick="saveCat()">Save category</button><button class="btn ghost" onclick="resetC()">Clear</button></div>
         <div class="msg" id="cmsg"></div>
       </div>
@@ -969,12 +970,13 @@ window.setOffer = async (id, on) => {
 window.resetC = () => {
   editC_ = null; imgC = "";
   ["cname", "corder", "cphoto"].forEach(i => $(i).value = "");
+  $("chidden").checked = false;
   $("cname").disabled = false; $("cparent").disabled = false; $("cparent").value = ""; showPrev("cPrev", ""); $("cTitle").textContent = "Add category"; note("cmsg", "");
 };
 window.saveCat = async () => {
   const name = $("cname").value.replace(/\s+/g, " ").trim();
   if (name.length < 2 || name.length > 40) return note("cmsg", "Category name must be 2 to 40 characters.");
-    const data = {order: Number($("corder").value) || 999};
+    const data = {order: Number($("corder").value) || 999, hidden: !!$("chidden").checked};
   if (imgC) data.image = imgC;
   const parent = $("cparent").value, full = parent ? parent + " - " + name : name;
   if (!editC_ && categories.some(c => (c.name || "").toLowerCase() === full.toLowerCase())) return note("cmsg", "This category already exists.");
@@ -987,9 +989,13 @@ window.saveCat = async () => {
 window.editC = id => {
   const c = categories.find(x => x.id === id); if (!c) return;
   editC_ = id; imgC = "";
-  $("cname").value = c.label || c.name; $("cname").disabled = true; $("cparent").value = c.parent || ""; $("cparent").disabled = true; $("corder").value = c.order && c.order !== 999 ? c.order : ""; $("cphoto").value = "";
+  $("cname").value = c.label || c.name; $("cname").disabled = true; $("cparent").value = c.parent || ""; $("cparent").disabled = true; $("corder").value = c.order && c.order !== 999 ? c.order : ""; $("cphoto").value = ""; $("chidden").checked = !!c.hidden;
   $("cTitle").textContent = "Edit category (name cannot change)"; showPrev("cPrev", c.image || ""); note("cmsg", "");
   scrollTo({top: 0, behavior: "smooth"});
+};
+window.toggleCatHidden = async id => {
+  const c = categories.find(x => x.id === id); if (!c) return;
+  try { await updateDoc(doc(db, "categories", id), {hidden: !c.hidden}); } catch (e) { alert("Could not save: " + (e.code || e.message)); }
 };
 window.delC = async id => { if (!await holdConfirm("Delete this category? Products keep their category name.")) return; try { await deleteDoc(doc(db, "categories", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };
 function drawCats() {
@@ -1000,8 +1006,9 @@ function drawCats() {
   $("clist").innerHTML = ordered.length ? ordered.map(c => `
     <div class="item"${c.parent ? ' style="margin-left:26px"' : ""}>
       <div class="th round">${c.image ? `<img src="${esc(c.image)}" alt="">` : esc((c.label || c.name || "?").charAt(0).toUpperCase())}</div>
-      <div class="t"><b>${esc(c.label || c.name)}</b><small>${c.parent ? "inside " + esc(c.parent) + " - " : ""}${products.filter(p => p.cat === c.name).length} products</small></div>
+      <div class="t"><b>${esc(c.label || c.name)}</b><small>${c.parent ? "inside " + esc(c.parent) + " - " : ""}${products.filter(p => p.cat === c.name).length} products${c.hidden ? " · <span style=\"color:#b00020;font-weight:700\">Hidden from shop</span>" : ""}</small></div>
       <div class="acts">
+        <button class="btn sm ghost" onclick="toggleCatHidden('${c.id}')">${c.hidden ? "Unhide" : "Hide"}</button>
         <button class="btn sm ghost" onclick="editC('${c.id}')">Edit</button>
         <button class="btn sm red" onclick="delC('${c.id}')">Delete</button>
       </div>

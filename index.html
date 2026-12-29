@@ -794,7 +794,7 @@ $("pmore").onchange = async e => {
     try {
       const u = URL.createObjectURL(f), im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
       const r = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
-      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); addWatermark(c);
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); removeStarMark(c); addWatermark(c);
       let q = .85, d = c.toDataURL("image/jpeg", q); while (d.length > 180000 && q > .35) { q -= .06; d = c.toDataURL("image/jpeg", q); }
       moreImgs.push(d); URL.revokeObjectURL(u);
     } catch (x) { alert("One photo could not be opened."); }
@@ -802,9 +802,9 @@ $("pmore").onchange = async e => {
   renderMore();
 };
 window.resetP = () => {
-  editP_ = null; imgP = ""; window.__rmMain = false; moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; renderMore();
+  editP_ = null; imgP = ""; window.__rmMain = false; moreImgs = []; for (const k in cmapSel) delete cmapSel[k];
   ["pname", "pbar", "pqty", "pcat", "pprice", "pmrp", "pdesc", "pcolors", "pphoto"].forEach(i => $(i).value = "");
-  showPrev("pPrev", ""); { const sg = $("aiSug"); if (sg) sg.style.display = "none"; } $("pTitle").textContent = "Add product"; note("pmsg", "");
+  showPrev("pPrev", ""); renderMore(); { const sg = $("aiSug"); if (sg) sg.style.display = "none"; } $("pTitle").textContent = "Add product"; note("pmsg", "");
 };
 window.aiUse = () => { const g = window.__aiSug; if (!g) return; $("pdesc").value = g.desc; if (g.name && !$("pname").value.trim()) $("pname").value = g.name.slice(0, 80); $("aiSug").style.display = "none"; window.__aiSug = null; if (window.adminNote) window.adminNote("Added to the description."); };
 window.aiDesc = async () => {

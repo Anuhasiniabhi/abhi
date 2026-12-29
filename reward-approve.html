@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#5B0F26">
+<link rel="manifest" href="/abhi/reward-manifest.json">
 <title>Reward Card requests</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,6 +52,7 @@ header span{margin-left:auto;font-size:13px;opacity:.85}
 <div id="appView" hidden>
   <header><h1>🎁 Reward requests</h1><span id="cnt"></span><button id="logout" type="button" onclick="logout()">Log out</button></header>
   <div class="wrap">
+    <div id="notifyMsg" class="msg" style="margin-bottom:10px"></div>
     <div id="list"></div>
   </div>
 </div>
@@ -59,6 +61,11 @@ header span{margin-left:auto;font-size:13px;opacity:.85}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore, collection, onSnapshot, updateDoc, deleteDoc, doc, writeBatch, increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getMessaging, getToken} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+/* Paste the Web Push "key pair" (Firebase console → Project settings → Cloud Messaging tab → Web Push certificates → Generate key pair). It is not secret. */
+const VAPID_KEY = "";
+const BOT_URL = "https://spring-resonance-9e92.anuhasini2005.workers.dev";
 
 /* ===== Same Firebase project as admin and the shop ===== */
 const firebaseConfig = {
@@ -132,11 +139,29 @@ window.approveReq = async id => {
   } catch (e) { alert("Could not update: " + (e.code || e.message)); }
 };
 
+async function setupNotifications(user) {
+  const msg = $("notifyMsg");
+  if (!("serviceWorker" in navigator) || !("Notification" in window)) { msg.textContent = "This browser can't get phone alerts — use the latest Chrome."; return; }
+  if (!VAPID_KEY) { msg.textContent = "Alerts aren't set up yet (needs a Web Push key)."; return; }
+  try {
+    const perm = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+    if (perm !== "granted") { msg.textContent = "Alerts are off — allow notifications for this page to turn them on."; return; }
+    const reg = await navigator.serviceWorker.register("/abhi/firebase-messaging-sw.js");
+    const messaging = getMessaging();
+    const token = await getToken(messaging, {vapidKey: VAPID_KEY, serviceWorkerRegistration: reg});
+    if (!token) { msg.textContent = "Could not turn on alerts. Please try again."; return; }
+    const idt = await user.getIdToken();
+    const r = await fetch(BOT_URL + "/save-token", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({idToken: idt, token})});
+    msg.textContent = r.ok ? "Phone alerts are on for this device." : "Could not save the alert setting. Please try again.";
+  } catch (e) { msg.textContent = "Could not turn on alerts here."; }
+}
+
 onAuthStateChanged(auth, user => {
   $("loginView").hidden = !!user;
   $("appView").hidden = !user;
   unsubs.forEach(u => u()); unsubs = [];
   if (!user) return;
+  setupNotifications(user);
   unsubs.push(onSnapshot(collection(db, "rewards"), s => {
     rewardCards = s.docs.map(d => ({id: d.id, ...d.data()}));
     draw();

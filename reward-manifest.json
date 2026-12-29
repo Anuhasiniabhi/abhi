@@ -1,0 +1,13 @@
+{
+  "name": "Reward Card requests",
+  "short_name": "Reward Card",
+  "start_url": "/abhi/reward-approve.html",
+  "scope": "/abhi/reward-approve.html",
+  "display": "standalone",
+  "background_color": "#F6EFDF",
+  "theme_color": "#5B0F26",
+  "icons": [
+    {"src": "/abhi/img/reward-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/abhi/img/reward-icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

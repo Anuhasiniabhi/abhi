@@ -19,10 +19,11 @@ button{cursor:pointer}
 header{background:var(--primary);color:#fff;padding:0 16px;height:58px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
 header h1{font-size:18px;font-weight:800}
 .wrap{max-width:1200px;margin:0 auto;padding:14px 14px 0}
-.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}
-.hometile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 8px;border:1px solid #d9c9a3;border-radius:14px;background:#fffdf8;font-weight:700;color:#2e1a20;font-size:30px;cursor:pointer}
-.hometile span{font-size:13px;line-height:1.2}
-.hometile:active{background:#f6eddc}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;margin-top:14px}
+.hometile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;aspect-ratio:1/1;border:3px solid var(--primary);border-radius:22px;background:var(--surface);box-shadow:0 0 0 3px #fff8,0 6px 18px #5b0f2633;cursor:pointer}
+.hometile i{font-style:normal;font-size:40px;line-height:1}
+.hometile span{display:block;margin-top:10px;font:bold 15px Georgia,serif;letter-spacing:.3px;color:var(--primary)}
+.hometile:active{background:var(--soft);border-color:var(--primary-d)}
 .tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
 .tabw{display:flex;gap:6px;align-items:flex-start;margin-bottom:14px}.tabw .tabs{flex:1;min-width:0;margin-bottom:0;scroll-behavior:smooth;padding:0}.tarr{flex:none;min-width:34px;max-width:140px;padding:0 10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px!important;font-weight:700;height:44px;border:1px solid #d9c9a3;border-radius:10px;background:#5b0f26;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:0}
 .hcm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px}.hcm .box{background:#fff;border-radius:14px;padding:20px;max-width:380px;width:100%}.hcm p{margin:0 0 16px;line-height:1.5;white-space:pre-wrap}.hcm .row{display:flex;gap:10px}.hold{position:relative;overflow:hidden;flex:1;min-height:48px;border:0;border-radius:10px;background:#f6d5d5;color:#7a1212;font-weight:700;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}.hold i{position:absolute;inset:0;background:#c62828;transform-origin:left;transform:scaleX(0);transition:transform .2s ease-out}.hold.go i{transform:scaleX(1);transition:transform 1.2s linear}.hold span{position:relative;z-index:1;mix-blend-mode:normal}.hold.go span{color:#fff}.hold.done{animation:hpulse .25s}@keyframes hpulse{50%{transform:scale(.97)}}.hold.go .ti{animation:hshake .25s 3}@keyframes hshake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}@media(prefers-reduced-motion:reduce){.hold.done,.hold.go .ti{animation:none}}
@@ -150,10 +151,9 @@ a{color:var(--primary)}
       <b>Open a page:</b> "show new orders", "open inventory", "open offers"<br>
       For Tamil, pick தமிழ் and use the same words: பெயர், வகை, விலை, ஸ்டாக், சலுகை.</div></details>
   </div>
-  <header><h1>Shop Admin</h1><span style="display:flex;gap:8px"><button class="btn sm ghost" id="undoBtn" type="button" onclick="undoLast()" disabled style="opacity:.55">Undo</button><button class="btn sm ghost" type="button" onclick="downloadBackup()">Download backup</button><button class="btn sm ghost" onclick="logout()">Log out</button></span></header>
+  <header><h1>Shop Admin</h1><button class="btn sm ghost" type="button" onclick="show('h')" style="margin-right:auto;margin-left:14px">🏠 Home</button><span style="display:flex;gap:8px"><button class="btn sm ghost" id="undoBtn" type="button" onclick="undoLast()" disabled style="opacity:.55">Undo</button><button class="btn sm ghost" type="button" onclick="downloadBackup()">Download backup</button><button class="btn sm ghost" onclick="logout()">Log out</button></span></header>
   <div class="wrap">
     <div class="tabw"><button class="tarr l" type="button" aria-label="Scroll tabs left" onclick="tabScroll(-1)">&#8249;</button><div class="tabs" role="tablist">
-      <button class="tab on" id="tabH" onclick="show('h')">Home</button>
       <button class="tab" id="tabP" onclick="show('p')">Products</button>
       <button class="tab" id="tabC" onclick="show('c')">Categories</button>
       <button class="tab" id="tabI" onclick="show('i')">Inventory</button>
@@ -174,18 +174,18 @@ a{color:var(--primary)}
         <h2>Home</h2>
         <p class="muted" style="margin-top:-4px">Tap a section to go straight there.</p>
         <div class="homegrid">
-          <button type="button" class="hometile" onclick="show('p')">📦<span>Products</span></button>
-          <button type="button" class="hometile" onclick="show('c')">🗂️<span>Categories</span></button>
-          <button type="button" class="hometile" onclick="show('i')">📋<span>Inventory</span></button>
-          <button type="button" class="hometile" onclick="show('o')">🧾<span>Orders</span></button>
-          <button type="button" class="hometile" onclick="show('f')">🏷️<span>Offers</span></button>
-          <button type="button" class="hometile" onclick="show('k')">🎁<span>Reward Card</span></button>
-          <button type="button" class="hometile" onclick="show('b')">🖼️<span>Offer banners</span></button>
-          <button type="button" class="hometile" onclick="show('u')">👥<span>Customers</span></button>
-          <button type="button" class="hometile" onclick="show('r')">⭐<span>Reviews</span></button>
-          <button type="button" class="hometile" onclick="show('v')">👣<span>Visitors</span></button>
-          <button type="button" class="hometile" onclick="show('g')">📈<span>Insights</span></button>
-          <button type="button" class="hometile" onclick="show('w')">💬<span>Follow-ups</span></button>
+          <button type="button" class="hometile" onclick="show('p')"><i>📦</i><span>Products</span></button>
+          <button type="button" class="hometile" onclick="show('c')"><i>🗂️</i><span>Categories</span></button>
+          <button type="button" class="hometile" onclick="show('i')"><i>📋</i><span>Inventory</span></button>
+          <button type="button" class="hometile" onclick="show('o')"><i>🧾</i><span>Orders</span></button>
+          <button type="button" class="hometile" onclick="show('f')"><i>🏷️</i><span>Offers</span></button>
+          <button type="button" class="hometile" onclick="show('k')"><i>🎁</i><span>Reward Card</span></button>
+          <button type="button" class="hometile" onclick="show('b')"><i>🖼️</i><span>Offer banners</span></button>
+          <button type="button" class="hometile" onclick="show('u')"><i>👥</i><span>Customers</span></button>
+          <button type="button" class="hometile" onclick="show('r')"><i>⭐</i><span>Reviews</span></button>
+          <button type="button" class="hometile" onclick="show('v')"><i>👣</i><span>Visitors</span></button>
+          <button type="button" class="hometile" onclick="show('g')"><i>📈</i><span>Insights</span></button>
+          <button type="button" class="hometile" onclick="show('w')"><i>💬</i><span>Follow-ups</span></button>
         </div>
       </div>
     </div>
@@ -574,7 +574,7 @@ window.show = t => {
   if (t === "v" || t === "g") loadStats(false);
   if (t === "w") loadFollow(false);
   [["h","hView","tabH"],["p","pView","tabP"],["f","fView","tabF"],["i","iView","tabI"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"],["v","vView","tabV"],["g","gView","tabG"],["w","wView","tabW"],["k","kView","tabK"]].forEach(([k, v, b]) => {
-    $(v).hidden = t !== k; $(b).classList.toggle("on", t === k);
+    $(v).hidden = t !== k; const be = $(b); if (be) be.classList.toggle("on", t === k);
   });
   try { localStorage.setItem("adminTab", t); } catch (e) {}
 };

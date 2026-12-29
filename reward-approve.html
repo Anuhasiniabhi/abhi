@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5B0F26">
+<title>Reward Card requests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6EFDF;--surface:#FFFDF8;--ink:#2A1A1F;--muted:#6E6258;--line:#DDCFB0;--soft:#EFE4CC;--primary:#5B0F26;--primary-d:#430A1C;--ok:#13804B;--danger:#B3261E}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;padding-bottom:40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+header{background:var(--primary);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;font-weight:800}
+header span{margin-left:auto;font-size:13px;opacity:.85}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+.login{max-width:340px;margin:60px auto;padding:22px;background:var(--surface);border-radius:16px;border:1px solid var(--line)}
+.login h2{margin-bottom:14px;color:var(--primary)}
+.login input{display:block;width:100%;padding:13px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.login button{width:100%;padding:13px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-weight:700}
+.msg{color:var(--danger);font-size:13px;margin-top:6px;min-height:16px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(91,15,38,.07)}
+.card b{font-size:17px;color:var(--primary)}
+.card small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
+.gift{display:inline-block;margin-top:6px;background:var(--soft);color:var(--primary-d);font-weight:700;font-size:12px;padding:3px 9px;border-radius:20px}
+.acts{display:flex;gap:10px;margin-top:12px}
+.acts button{flex:1;padding:14px;border:0;border-radius:10px;font-weight:800;font-size:15px}
+.approve{background:var(--ok);color:#fff}
+.deny{background:#fff;color:var(--danger);border:2px solid var(--danger)!important}
+.refresh{display:block;margin:4px auto 20px;background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline}
+#logout{background:none;border:none;color:#fff;text-decoration:underline;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="login" id="loginView">
+  <h2>Reward Card requests</h2>
+  <input id="email" type="email" autocomplete="username" placeholder="Admin email">
+  <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+  <button type="button" onclick="login()">Log in</button>
+  <div class="msg" id="lmsg"></div>
+</div>
+
+<div id="appView" hidden>
+  <header><h1>🎁 Reward requests</h1><span id="cnt"></span><button id="logout" type="button" onclick="logout()">Log out</button></header>
+  <div class="wrap">
+    <div id="list"></div>
+  </div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore, collection, onSnapshot, updateDoc, deleteDoc, doc, writeBatch, increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== Same Firebase project as admin and the shop ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAKcuQ7nfFIXl_N0-7JJLXUwfaLh4XzIDA",
+  authDomain: "bhagavanimit.firebaseapp.com",
+  projectId: "bhagavanimit",
+  storageBucket: "bhagavanimit.firebasestorage.app",
+  messagingSenderId: "267390798729",
+  appId: "1:267390798729:web:768d483367cc853ff42f58"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {});
+const $ = id => document.getElementById(id);
+
+window.login = async () => {
+  $("lmsg").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); }
+  catch (e) { $("lmsg").textContent = "Wrong email or password."; }
+};
+window.logout = () => signOut(auth);
+$("pass").addEventListener("keydown", e => { if (e.key === "Enter") window.login(); });
+
+let rewardCards = [], rewardReqs = [], unsubs = [];
+
+function rewardApplyVisit(c, delta) {
+  let visits = Math.max(0, Math.min(5, Number(c.visits) || 0));
+  let giftClaimed = !!c.giftClaimed, round = Number(c.round || 1), giftsClaimed = Number(c.giftsClaimed || 0), referralsThisRound = Number(c.referralsThisRound || 0);
+  if (delta > 0) {
+    if (visits >= 5) { giftClaimed = true; giftsClaimed += 1; visits = 0; round += 1; referralsThisRound = 0; }
+    else { visits += 1; giftClaimed = false; }
+  }
+  return {visits, giftClaimed, round, giftsClaimed, referralsThisRound};
+}
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+function draw() {
+  $("cnt").textContent = rewardReqs.length ? rewardReqs.length + " waiting" : "";
+  $("list").innerHTML = rewardReqs.length ? rewardReqs.map(r => {
+    const c = rewardCards.find(x => x.id === r.uid);
+    const visits = c ? Math.max(0, Math.min(5, Number(c.visits) || 0)) : 0;
+    const willGift = c && visits >= 5;
+    return `<div class="card">
+      <b>${esc(r.name || "Member")}</b>
+      <small>Code ${esc(r.code || "—")}${c ? " · visit " + (willGift ? "5 of 5 (gift!)" : (visits + 1) + " of 5") : " · no Reward Card found for her"}</small>
+      ${willGift ? '<span class="gift">🎉 This tick gives her the free gift</span>' : ""}
+      <div class="acts">
+        <button type="button" class="deny" onclick="denyReq('${esc(r.id)}')">Deny</button>
+        <button type="button" class="approve" ${c ? "" : "disabled"} onclick="approveReq('${esc(r.id)}')">Approve</button>
+      </div>
+    </div>`;
+  }).join("") : `<div class="empty">No requests waiting.<br><button type="button" class="refresh" onclick="location.reload()">Refresh</button></div>`;
+}
+
+window.denyReq = async id => {
+  if (!confirm("Deny this request?")) return;
+  try { await deleteDoc(doc(db, "rewardRequests", id)); } catch (e) { alert("Could not update: " + (e.code || e.message)); }
+};
+window.approveReq = async id => {
+  const r = rewardReqs.find(x => x.id === id); if (!r) return;
+  const c = rewardCards.find(x => x.id === r.uid); if (!c) return alert("No Reward Card found for her yet. Issue one first in admin.");
+  const next = rewardApplyVisit(c, 1);
+  if (!confirm(next.giftClaimed ? "Give the gift and start her card fresh for round " + next.round + "?" : "Tick visit " + next.visits + " of 5 for " + (c.name || "this member") + "?")) return;
+  try {
+    const bw = writeBatch(db);
+    bw.update(doc(db, "rewards", r.uid), next);
+    bw.delete(doc(db, "rewardRequests", id));
+    await bw.commit();
+  } catch (e) { alert("Could not update: " + (e.code || e.message)); }
+};
+
+onAuthStateChanged(auth, user => {
+  $("loginView").hidden = !!user;
+  $("appView").hidden = !user;
+  unsubs.forEach(u => u()); unsubs = [];
+  if (!user) return;
+  unsubs.push(onSnapshot(collection(db, "rewards"), s => {
+    rewardCards = s.docs.map(d => ({id: d.id, ...d.data()}));
+    draw();
+  }, () => {}));
+  unsubs.push(onSnapshot(collection(db, "rewardRequests"), s => {
+    rewardReqs = s.docs.map(d => ({id: d.id, ...d.data()})).filter(r => r.status === "pending").sort((x, y) => (x.createdAt?.seconds || 0) - (y.createdAt?.seconds || 0));
+    draw();
+  }, () => { $("list").innerHTML = `<div class="empty">Cannot read requests. Please try again.</div>`; }));
+});
+</script>
+</body>
+</html>

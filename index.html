@@ -153,7 +153,7 @@ a{color:var(--primary)}
   </div>
   <header><h1>Shop Admin</h1><button class="btn sm ghost" type="button" onclick="show('h')" style="margin-right:auto;margin-left:14px">🏠 Home</button><span style="display:flex;gap:8px"><button class="btn sm ghost" id="undoBtn" type="button" onclick="undoLast()" disabled style="opacity:.55">Undo</button><button class="btn sm ghost" type="button" onclick="downloadBackup()">Download backup</button><button class="btn sm ghost" onclick="logout()">Log out</button></span></header>
   <div class="wrap">
-    <div class="tabw"><button class="tarr l" type="button" aria-label="Scroll tabs left" onclick="tabScroll(-1)">&#8249;</button><div class="tabs" role="tablist">
+    <div class="tabw" hidden><button class="tarr l" type="button" aria-label="Scroll tabs left" onclick="tabScroll(-1)">&#8249;</button><div class="tabs" role="tablist">
       <button class="tab" id="tabP" onclick="show('p')">Products</button>
       <button class="tab" id="tabC" onclick="show('c')">Categories</button>
       <button class="tab" id="tabI" onclick="show('i')">Inventory</button>
@@ -425,7 +425,7 @@ onAuthStateChanged(auth, user => {
   $("appView").hidden = !user;
   unsubs.forEach(u => u()); unsubs = [];
   if (!user) return;
-  if (!tabRestored) { tabRestored = true; try { const saved = localStorage.getItem("adminTab"); if (saved && saved !== "h" && !new URLSearchParams(location.search).get("order")) show(saved); } catch (e) {} }
+  if (!tabRestored) { tabRestored = true; try { const saved = localStorage.getItem("adminTab"); if (!new URLSearchParams(location.search).get("order")) show(saved || "h"); } catch (e) {} }
   const err = () => {};
   unsubs.push(onSnapshot(collection(db, "products"), s => {
     products = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
@@ -576,6 +576,7 @@ window.show = t => {
   [["h","hView","tabH"],["p","pView","tabP"],["f","fView","tabF"],["i","iView","tabI"],["c","cView","tabC"],["b","bView","tabB"],["u","uView","tabU"],["r","rView","tabR"],["o","oView","tabO"],["v","vView","tabV"],["g","gView","tabG"],["w","wView","tabW"],["k","kView","tabK"]].forEach(([k, v, b]) => {
     $(v).hidden = t !== k; const be = $(b); if (be) be.classList.toggle("on", t === k);
   });
+  const tw = document.querySelector(".tabw"); if (tw) tw.hidden = t === "h"; // the tab strip only shows once you're inside a section, not on Home
   try { localStorage.setItem("adminTab", t); } catch (e) {}
 };
 

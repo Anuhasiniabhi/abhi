@@ -323,6 +323,7 @@ a{color:var(--primary)}
         <h2>Issue a new Reward Card</h2>
         <p class="hint">Only for customers who have logged in at least once. Search by name or email, then create her card.</p>
         <input id="kqNew" placeholder="Search name or email" oninput="drawRewardPick()" autocomplete="off">
+        <div id="kNewMsg" class="hint" style="color:#167c43;font-weight:700"></div>
         <div id="kpicklist"></div>
       </div>
       <div class="box">
@@ -1145,6 +1146,7 @@ window.drawRewardCards = function drawRewardCards() {
 }
 window.drawRewardPick = function drawRewardPick() {
   const box = $("kpicklist"); if (!box) return;
+  if ($("kNewMsg")) $("kNewMsg").textContent = "";
   const q = ($("kqNew")?.value || "").trim().toLowerCase();
   if (!q) { box.innerHTML = ""; return; }
   const haveCard = new Set(rewardCards.map(c => c.id));
@@ -1159,7 +1161,7 @@ window.issueCard = async uid => {
     await setDoc(doc(db, "rewards", uid), {name: u.name || "", email: u.email || "", visits: 0, giftClaimed: false, giftsClaimed: 0, round: 1, referralsThisRound: 0, code, creditEarned: 0, creditUsed: 0, createdAt: serverTimestamp()});
     await setDoc(doc(db, "rewardCodes", code), {uid});
     $("kqNew").value = ""; drawRewardPick();
-    alert("Reward Card created for " + (u.name || "her") + ".\n\nHer card number: " + code);
+    if ($("kNewMsg")) $("kNewMsg").textContent = "Card created for " + (u.name || "her") + " — her number: " + code;
   } catch (e) { alert("Could not create: " + (e.code || e.message)); }
 };
 function rewardApplyVisit(c, delta) {

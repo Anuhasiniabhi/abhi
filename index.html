@@ -326,7 +326,7 @@ a{color:var(--primary)}
         <div id="kpicklist"></div>
       </div>
       <div class="box">
-        <h2>All Reward Cards</h2>
+        <h2>All Reward Cards <span id="kCount" class="hint"></span></h2>
         <input id="kq" placeholder="Search name, email or code" oninput="drawRewardCards()" autocomplete="off">
         <div id="klist"></div>
       </div>
@@ -1122,6 +1122,7 @@ function rewardStampsHtml(c) {
   return s + (c.giftClaimed ? " 🎁" : "");
 }
 window.drawRewardCards = function drawRewardCards() {
+  if ($("kCount")) $("kCount").textContent = rewardCards.length ? "(" + rewardCards.length + " issued)" : "";
   const q = ($("kq")?.value || "").trim().toLowerCase();
   const list = rewardCards.filter(c => !q || (c.name || "").toLowerCase().includes(q) || (c.email || "").toLowerCase().includes(q) || (c.code || "").toLowerCase().includes(q));
   $("klist").innerHTML = list.length ? list.map(c => {
@@ -1158,6 +1159,7 @@ window.issueCard = async uid => {
     await setDoc(doc(db, "rewards", uid), {name: u.name || "", email: u.email || "", visits: 0, giftClaimed: false, giftsClaimed: 0, round: 1, referralsThisRound: 0, code, creditEarned: 0, creditUsed: 0, createdAt: serverTimestamp()});
     await setDoc(doc(db, "rewardCodes", code), {uid});
     $("kqNew").value = ""; drawRewardPick();
+    alert("Reward Card created for " + (u.name || "her") + ".\n\nHer card number: " + code);
   } catch (e) { alert("Could not create: " + (e.code || e.message)); }
 };
 function rewardApplyVisit(c, delta) {

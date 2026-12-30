@@ -616,9 +616,10 @@ function removeStarMark(cv) { // Flow's sparkle watermark always sits in the bot
   const rx = w - rw, ry = h - rh, g = cv.getContext("2d");
   let img; try { img = g.getImageData(rx, ry, rw, rh); } catch (e) { return; }
   const d = img.data, n = rw * rh, mask = new Uint8Array(n);
-  let any = false;
-  for (let p = 0, i = 0; p < n; p++, i += 4) { if (d[i + 1] + d[i + 2] > 95 && Math.abs(d[i] - d[i + 1]) < 55) { mask[p] = 1; any = true; } }
-  if (!any) return; // no star found here, leave the photo exactly as it is
+  let found = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 4) { if (d[i + 1] + d[i + 2] > 95 && Math.abs(d[i] - d[i + 1]) < 55) { mask[p] = 1; found++; } }
+  // the real watermark is a tiny mark; if this many pixels match, it's a light-colored product (silver, grey, gold bangle etc.) sitting in this corner, not a star
+  if (!found || found > n * 0.1) return;
   const dil = new Uint8Array(mask), R = 5;
   for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
     if (!mask[y * rw + x]) continue;

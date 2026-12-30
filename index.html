@@ -242,7 +242,7 @@ a{color:var(--primary)}
         <div class="row"><button class="btn green" onclick="saveCat()">Save category</button><button class="btn ghost" onclick="resetC()">Clear</button></div>
         <div class="msg" id="cmsg"></div>
       </div>
-      <div class="box"><h2>Add my shop categories</h2><p class="hint">One tap adds the full list: Anti Tarnish Gold, Anti Tarnish Silver, Imitation (Covering) with its 8 sub-categories, Toys, Studs, Jhumka, Bangles, Birthday Decor, Gift Corner, Return Gifts, plus Ear Cuffs inside Studs, Kadas / Chains / Studs / Arm Cuffs / Hip Chains inside Anti Tarnish Gold, and Chains inside Anti Tarnish Silver. Adding never deletes or duplicates. "Delete all other categories" removes any category that is not on this list (your products are not deleted).</p><button class="btn green" onclick="seedCats()">Add all my categories</button> <button class="btn red" onclick="cleanCats()">Delete all other categories</button><div class="msg" id="smsg"></div></div>
+      <div class="box"><h2>Add my shop categories</h2><p class="hint">One tap adds the full list: Anti Tarnish Gold, Anti Tarnish Silver, Imitation (Covering) with its 8 sub-categories, Toys, Studs, Jhumka, Bangles, Birthday Decor, Gift Corner, Return Gifts, plus Ear Cuffs inside Studs, Kadas / Chains / Studs / Arm Cuffs / Hip Chains inside Anti Tarnish Gold, and Chains inside Anti Tarnish Silver. Adding never deletes or duplicates. "Delete all other categories" removes any category that is not on this list (your products are not deleted).</p><button class="btn green" onclick="seedCats()">Add all my categories</button> <button class="btn red" onclick="cleanCats()">Delete all other categories</button> <button class="btn" onclick="squareCats()">Square up old category photos</button><p class="hint">Fixes category photos saved before the crop was square — centre-crops each one to a square automatically, no need to re-upload or re-crop by hand.</p><div class="msg" id="smsg"></div></div>
       <div class="box"><h2>Your categories</h2><div id="clist"></div></div>
     </div>
 
@@ -1030,6 +1030,32 @@ window.cleanCats = async () => {
   if (!await holdConfirm("Delete these " + extra.length + " categories?\n\n" + extra.map(c => c.name).join(", ") + "\n\nProducts are not deleted.")) return;
   try { for (const c of extra) await deleteDoc(doc(db, "categories", c.id)); note("smsg", extra.length + " categories deleted.", true); }
   catch (e) { note("smsg", "Could not delete: " + (e.code || e.message)); }
+};
+window.squareCats = async () => {
+  const targets = categories.filter(c => c.image && typeof c.image === "string" && c.image.startsWith("data:"));
+  if (!targets.length) return note("smsg", "No category photos to fix.", true);
+  if (!await holdConfirm("Centre-crop " + targets.length + " category photo(s) to a square automatically? This replaces each photo with a squared version; nothing else changes.")) return;
+  let done = 0, failed = 0;
+  for (const c of targets) {
+    try {
+      const sq = await new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(img.naturalWidth, img.naturalHeight);
+          const sx = Math.round((img.naturalWidth - s) / 2), sy = Math.round((img.naturalHeight - s) / 2);
+          const cv = document.createElement("canvas"); cv.width = CROP.C.w; cv.height = CROP.C.w;
+          cv.getContext("2d").drawImage(img, sx, sy, s, s, 0, 0, cv.width, cv.height);
+          res(smallJpeg(cv, CROP.C.q));
+        };
+        img.onerror = () => rej(new Error("unreadable"));
+        img.src = c.image;
+      });
+      await updateDoc(doc(db, "categories", c.id), {image: sq});
+      c.image = sq; done++;
+    } catch (e) { failed++; }
+  }
+  drawCats();
+  note("smsg", "Squared " + done + " category photo" + (done === 1 ? "" : "s") + "." + (failed ? " " + failed + " could not be read and were left as is." : ""), true);
 };
 window.seedCats = async () => {
   const have = new Set(categories.map(c => (c.name || "").toLowerCase()));

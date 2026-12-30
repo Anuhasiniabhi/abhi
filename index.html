@@ -1137,6 +1137,7 @@ window.drawRewardCards = function drawRewardCards() {
         <button class="btn sm ghost" onclick="bumpVisit('${esc(c.id)}',-1)">−1 visit</button>
         <button class="btn sm ghost" onclick="bumpVisit('${esc(c.id)}',1)">+1 visit</button>
         ${nextTier ? `<button class="btn sm" onclick="giveCredit('${esc(c.id)}')">Credit ₹${nextTier} referral</button>` : `<span class="hint">No referral tier left this round</span>`}
+        <button class="btn sm ghost" style="color:#c0392b;border-color:#c0392b" onclick="revokeCard('${esc(c.id)}')">Revoke card</button>
       </div>
     </div>`;
   }).join("") : `<div class="empty">No Reward Cards yet.</div>`;
@@ -1182,6 +1183,14 @@ window.giveCredit = async uid => {
   if (!amt) return;
   if (!window.__holdPass && !confirm("Credit ₹" + amt + " to " + (c.name || "this member") + " for a referral?")) return;
   try { await updateDoc(doc(db, "rewards", uid), {creditEarned: increment(amt), referralsThisRound: increment(1)}); } catch (e) { alert("Could not update: " + (e.code || e.message)); }
+};
+window.revokeCard = async uid => {
+  const c = rewardCards.find(x => x.id === uid); if (!c) return;
+  if (!confirm("Revoke the Reward Card for " + (c.name || "this member") + "? This deletes her card, visits and credit. This cannot be undone.")) return;
+  try {
+    await deleteDoc(doc(db, "rewards", uid));
+    if (c.code) { try { await deleteDoc(doc(db, "rewardCodes", c.code)); } catch (e2) {} }
+  } catch (e) { alert("Could not revoke: " + (e.code || e.message)); }
 };
 function drawRewardReqs() {
   $("rewardCount").textContent = rewardReqs.length ? "(" + rewardReqs.length + ")" : "";

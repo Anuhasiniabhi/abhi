@@ -227,7 +227,7 @@ a{color:var(--primary)}
         <label class="f" for="lcopies">Copies of each label</label><input id="lcopies" type="number" inputmode="numeric" value="1" min="1" max="20" style="max-width:120px">
         <div class="row" style="margin-top:8px"><button class="btn green" onclick="printLabels('new')">Make codes for products with no barcode and print</button><button class="btn ghost" onclick="printLabels('mine')">Print all my own codes again</button><button class="btn ghost" onclick="printLabels('all',null,true)">Preview labels</button></div>
         <div class="msg" id="lmsg"></div></div>
-      <div class="box"><h2>Your products</h2><div id="bcsum" class="hint" style="margin-bottom:6px"></div><div id="bcf" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button type="button" class="btn sm" data-bc="all" onclick="bcSet('all')">All</button><button type="button" class="btn sm ghost" data-bc="shop" onclick="bcSet('shop')">Made by the shop</button><button type="button" class="btn sm ghost" data-bc="own" onclick="bcSet('own')">Scanned from product</button><button type="button" class="btn sm ghost" data-bc="none" onclick="bcSet('none')">No code</button></div><div id="plist"></div></div>
+      <div class="box"><h2>Your products</h2><div id="bcsum" class="hint" style="margin-bottom:6px"></div><select id="pCatFilter" onchange="pCatFilterSet(this.value)" style="margin-bottom:8px;max-width:260px"><option value="">All categories</option></select><div id="bcf" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button type="button" class="btn sm" data-bc="all" onclick="bcSet('all')">All</button><button type="button" class="btn sm ghost" data-bc="shop" onclick="bcSet('shop')">Made by the shop</button><button type="button" class="btn sm ghost" data-bc="own" onclick="bcSet('own')">Scanned from product</button><button type="button" class="btn sm ghost" data-bc="none" onclick="bcSet('none')">No code</button></div><div id="plist"></div></div>
     </div>
 
     <!-- CATEGORIES -->
@@ -862,6 +862,7 @@ window.saveProduct = async () => {
     else pid = (await addDoc(collection(db, "products"), {...data, scode: newScode(), image: imgP || "", stock: true, createdAt: serverTimestamp()})).id;
     if (moreImgs.length) await setDoc(doc(db, "pimgs", pid), {imgs: moreImgs}); else if (editP_) { try { await deleteDoc(doc(db, "pimgs", pid)); } catch (e3) {} }
     resetP(); note("pmsg", "Saved.", true);
+    if (typeof window.__backScrollY === "number") { const y = window.__backScrollY; window.__backScrollY = null; setTimeout(() => scrollTo({top: y, behavior: "smooth"}), 150); }
   } catch (e) { note("pmsg", "Save failed. " + (e.code === "permission-denied" ? "The Firestore rules need the new photos rule (ask Claude for it)." : "Check that you are logged in and the pictures are not too big.")); }
 };
 const SCA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -907,6 +908,7 @@ window.editP = id => {
   $("pTitle").textContent = "Edit product"; showPrev("pPrev", p.image || ""); note("pmsg", "");
   moreImgs = []; for (const k in cmapSel) delete cmapSel[k]; Object.assign(cmapSel, p.cmap || {}); renderMore();
   if (p.gn > 0) getDoc(doc(db, "pimgs", id)).then(d => { if (editP_ === id && d.exists()) { moreImgs = d.data().imgs || []; renderMore(); } }).catch(() => {});
+  window.__backScrollY = scrollY;
   scrollTo({top: 0, behavior: "smooth"});
 };
 window.toggleStock = async id => { const p = products.find(x => x.id === id); await updateDoc(doc(db, "products", id), {stock: p.stock === false}); };
@@ -924,13 +926,16 @@ function drawReviews() {
 window.delReview = async id => { if (!await holdConfirm("Delete this review?")) return; try { await deleteDoc(doc(db, "reviews", id)); } catch (e) { alert("Could not delete. Check that you are logged in."); } };
 let bcFilter = "all";
 window.bcSet = k => { bcFilter = k; drawProducts(); };
+let catFilter = "";
+window.pCatFilterSet = v => { catFilter = v; drawProducts(); };
 const bcKind = p => !p.barcode ? "none" : /^BF\d{5}$/.test(p.barcode) ? "shop" : "own";
 const bcTag = p => { const k = bcKind(p); return k === "shop" ? `<span style="background:#b88a44;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px">Shop-made code ${esc(p.barcode)}</span>` : k === "own" ? `<span style="background:#e9f2ea;color:#1f6b3a;border:1px solid #1f6b3a;border-radius:6px;padding:1px 7px;font-size:12px">Product's own code ${esc(p.barcode)}</span>` : `<span style="background:#fde8e8;color:#8a1f1f;border-radius:6px;padding:1px 7px;font-size:12px">No code</span>`; };
 function drawProducts() {
   const cnt = {shop: 0, own: 0, none: 0}; products.forEach(p => cnt[bcKind(p)]++);
   if ($("bcsum")) $("bcsum").textContent = "Made by the shop: " + cnt.shop + "  |  Scanned from the product: " + cnt.own + "  |  No code: " + cnt.none;
   document.querySelectorAll("#bcf [data-bc]").forEach(b => b.classList.toggle("ghost", b.dataset.bc !== bcFilter));
-  const shown = bcFilter === "all" ? products : products.filter(p => bcKind(p) === bcFilter);
+  const byBc = bcFilter === "all" ? products : products.filter(p => bcKind(p) === bcFilter);
+  const shown = catFilter ? byBc.filter(p => p.cat === catFilter) : byBc;
   $("plist").innerHTML = products.length ? (shown.length ? shown : []).map(p => `
     <div class="item">
       <div class="th">${p.image ? `<img src="${esc(p.image)}" alt="">` : esc((p.name || "?").charAt(0).toUpperCase())}</div>
@@ -992,6 +997,7 @@ window.saveCat = async () => {
     if (editC_) await updateDoc(doc(db, "categories", editC_), data);
     else await addDoc(collection(db, "categories"), {...data, name: full, label: name, parent, image: imgC || "", createdAt: serverTimestamp()});
     resetC(); note("cmsg", "Saved.", true);
+    if (typeof window.__backScrollY === "number") { const y = window.__backScrollY; window.__backScrollY = null; setTimeout(() => scrollTo({top: y, behavior: "smooth"}), 150); }
   } catch (e) { note("cmsg", "Save failed. Check that you are logged in and the Firestore rules are updated."); }
 };
 window.editC = id => {
@@ -999,6 +1005,7 @@ window.editC = id => {
   editC_ = id; imgC = "";
   $("cname").value = c.label || c.name; $("cname").disabled = true; $("cparent").value = c.parent || ""; $("cparent").disabled = true; $("corder").value = c.order && c.order !== 999 ? c.order : ""; $("cphoto").value = ""; $("chidden").checked = !!c.hidden;
   $("cTitle").textContent = "Edit category (name cannot change)"; showPrev("cPrev", c.image || ""); note("cmsg", "");
+  window.__backScrollY = scrollY;
   scrollTo({top: 0, behavior: "smooth"});
 };
 window.toggleCatHidden = async id => {
@@ -1011,6 +1018,7 @@ function drawCats() {
   tops.forEach(t => { ordered.push(t); categories.filter(c => c.parent === t.name).forEach(k => ordered.push(k)); });
   categories.filter(c => c.parent && !tops.some(t => t.name === c.parent)).forEach(k => ordered.push(k));
   $("cparent").innerHTML = `<option value="">- Main category -</option>` + tops.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
+  if ($("pCatFilter")) { $("pCatFilter").innerHTML = `<option value="">All categories</option>` + ordered.map(c => `<option value="${esc(c.name)}">${c.parent ? "- " : ""}${esc(c.label || c.name)}</option>`).join(""); $("pCatFilter").value = catFilter; }
   $("clist").innerHTML = ordered.length ? ordered.map(c => `
     <div class="item"${c.parent ? ' style="margin-left:26px"' : ""}>
       <div class="th round">${c.image ? `<img src="${esc(c.image)}" alt="">` : esc((c.label || c.name || "?").charAt(0).toUpperCase())}</div>
@@ -1088,6 +1096,7 @@ window.saveBanner = async () => {
     if (editB_) await updateDoc(doc(db, "banners", editB_), data);
     else await addDoc(collection(db, "banners"), {...data, image: imgB, createdAt: serverTimestamp()});
     resetB(); note("bmsg", "Saved. It now slides on your shop.", true);
+    if (typeof window.__backScrollY === "number") { const y = window.__backScrollY; window.__backScrollY = null; setTimeout(() => scrollTo({top: y, behavior: "smooth"}), 150); }
   } catch (e) { note("bmsg", "Save failed. Check that you are logged in and the Firestore rules are updated."); }
 };
 window.editB = id => {
@@ -1095,6 +1104,7 @@ window.editB = id => {
   editB_ = id; imgB = "";
   $("bcat").value = b.cat || ""; $("border").value = b.order && b.order !== 999 ? b.order : ""; $("bphoto").value = "";
   $("bTitle").textContent = "Edit offer banner"; showPrev("bPrev", b.image || ""); note("bmsg", "");
+  window.__backScrollY = scrollY;
   scrollTo({top: 0, behavior: "smooth"});
 };
 window.delB = async id => { if (!await holdConfirm("Delete this banner?")) return; try { await deleteDoc(doc(db, "banners", id)); } catch (e) { alert("Could not delete. Reason: " + (e.code || e.message) + "\n\nIf it says permission-denied, the email you logged in with is not the admin email in your Firestore rules."); } };

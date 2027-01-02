@@ -842,7 +842,7 @@ window.aiDesc = async () => {
 window.saveProduct = async () => {
   const name = $("pname").value.replace(/\s+/g, " ").trim(), price = Number($("pprice").value), mrp = $("pmrp").value === "" ? 0 : Number($("pmrp").value);
   if (name.length < 2 || name.length > 80) return note("pmsg", "Product name must be 2 to 80 characters.");
-  if (!Number.isInteger(price) || price < 1 || price > 1000000) return note("pmsg", "Selling price must be a whole number from 1 to 10,00,000.");
+  if (!Number.isInteger(price) || price < 0 || price > 1000000) return note("pmsg", "Selling price must be a whole number from 0 to 10,00,000.");
   if (mrp && (!Number.isInteger(mrp) || mrp < price || mrp > 1000000)) return note("pmsg", "MRP must be a whole number and not less than the selling price. Leave it empty for no discount.");
   let bc = $("pbar").value.trim();
   if (!bc) { bc = nextCode(); $("pbar").value = bc; }
